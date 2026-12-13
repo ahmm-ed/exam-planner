@@ -1,0 +1,77 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <vector>
+#pragma once
+using namespace std;
+
+struct Date {
+    int day;
+    int month;
+    int year;
+};
+
+struct TimeSlot {
+    string Time; // AM or PM
+};
+
+struct Course {
+    int code;
+    string name;
+    string degree;
+    int semester;
+    int creditHours;
+    string type;
+};
+
+struct Batch {
+    string batchID;
+    string degree;
+    int semester;
+    int studentCount;
+    vector<Course> courses;
+};
+
+struct Classroom {
+    string roomID;
+    int capacity;
+};
+
+struct Invigilator {
+    int ID;
+    string name;
+    int maxDuties;
+    bool isAvailable = true;
+};
+
+struct Exam {
+    Course course;
+    string batchID;
+    Date date;
+    TimeSlot slot;
+    Classroom room;
+    Invigilator invigilator;
+};
+
+struct Schedule {
+    vector<Exam> exams;
+};
+
+int const maxBatches = 6;
+int const daysinMonth[12] = {31,28,31,30,31,30,31,31,30,31,30,31};
+int const maxSlots = 2;
+int const examsPerBatchPerDay = 2;
+
+const int PREPARATION_GAPS[5] = {
+    0, // 0 credit hours (unused)
+    0, // 1 credit hour
+    1, // 2 credit hours
+    1, // 3 credit hours
+    3  // 4 credit hours
+};
+
+const char AM_START[] = "09:00";
+const char AM_END[]   = "12:00";
+
+const char PM_START[] = "14:00";
+const char PM_END[]   = "17:00";
