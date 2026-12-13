@@ -16,7 +16,7 @@ struct TimeSlot {
 };
 
 struct Course {
-    int code;
+    string code;
     string name;
     string degree;
     int semester;
@@ -75,3 +75,8 @@ const char AM_END[]   = "12:00";
 
 const char PM_START[] = "14:00";
 const char PM_END[]   = "17:00";
+
+vector<Course> loadCourses();
+vector<Classroom> loadClassrooms();
+vector<Invigilator> loadInvigilators();
+

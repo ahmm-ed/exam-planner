@@ -1,7 +1,7 @@
 #include <iostream>
 #include <fstream>
 #include <string>
-#include <planner.hpp>
+#include "planner.hpp"
 #include <algorithm>
 #include <sstream>
 using namespace std;
@@ -131,4 +131,14 @@ vector<Invigilator> loadInvigilators(){
         
     }
     return invigilators;
+}
+
+bool isDuplicateBatch(const vector<Batch> &batches,string degree,int semester){
+
+    for (int i =0;i<batches.size();i++){
+        if ((batches[i].degree == degree) && (batches[i].semester == semester)){
+            return true;
+        }
+    }
+    return false;
 }
