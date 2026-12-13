@@ -1,4 +1,4 @@
-﻿ID,Name,MaxDailyDuties
-I01,Ahmed,2
-I02,Rana,2
-I03,Adan,2
+﻿ID,Name,maxDuties,isAvailable
+I01,Ahmed,2,true
+I02,Rana,2,true
+I03,Adan,2,true
