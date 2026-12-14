@@ -143,3 +143,18 @@ bool isDuplicateBatch(const vector<Batch> &batches,string degree,int semester){
     return false;
 }
 
+void displayBatches(vector<Batch> batch){
+    for(int i =0;i<batch.size();i++){
+        cout<<"Batch"<< i<<": ";
+        cout<<"degree: "<<batch[i].degree<<" ";
+        cout<<"semester: "<<batch[i].semester<<" ";
+        cout<<"students: "<<batch[i].studentCount<<endl;
+        for(int i =0;i<batch[i].courses.size();i++){
+            cout<<"Course"<< i<<": ";
+            cout<<"code: "<< batch[i].courses[i].code<<" ";
+            cout<<"name: "<<batch[i].courses[i].name<<" ";
+            cout<<"credit hours: "<<batch[i].courses[i].creditHours<<endl;
+        }
+    cout<<"total courses for batch "<<i<<": "<<batch[i].courses.size();
+    }
+}
