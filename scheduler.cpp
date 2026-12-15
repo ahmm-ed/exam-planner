@@ -149,21 +149,57 @@ void validateSchedule(const Schedule &schedule, const vector<Batch> &batches, co
         auto &slot=day.slotsUsed[exam.slot.Time];
         const auto &person=exam.invigilator;
         const Batch &batch=*byID.at(exam.batchID);
+        // Validate the finished schedule independently of how the algorithm built it.
+        // Each booking is recorded once. A failed insertion means a double booking.
+        const string context = exam.batchID + " " + exam.course.code + ": ";
         if (exam.date < rules.start || exam.date > rules.end ||
-            (rules.excludeSaturday && exam.date.dayOfWeek()==6) ||
-            (rules.excludeSunday && exam.date.dayOfWeek()==7) ||
-            !compatible(batch,exam,checked,rules) ||
-            !slot.rooms.insert(exam.room.roomID).second ||
-            !slot.staff.insert(person.ID).second || !person.isAvailable ||
-            exam.students!=getExamStudentCount(batch,exam.course) || exam.students<1 ||
-            exam.room.capacity < exam.students ||
-            ++day.duties[person.ID] > min(person.maxDuties, rules.dutiesPerDay) ||
-            --required[{exam.batchID,exam.course.code}] < 0)
-            throw runtime_error("Conflicting examination assignment for " + exam.batchID);
+            (rules.excludeSaturday && exam.date.dayOfWeek()==Qt::Saturday) ||
+            (rules.excludeSunday && exam.date.dayOfWeek()==Qt::Sunday))
+            throw runtime_error(context + "invalid exam date.");
+        if (!compatible(batch,exam,checked,rules))
+            throw runtime_error(context + "student scheduling conflict.");
+        if (exam.students!=getExamStudentCount(batch,exam.course) || exam.students<1)
+            throw runtime_error(context + "incorrect student count.");
+        if (exam.room.capacity < exam.students || !slot.rooms.insert(exam.room.roomID).second)
+            throw runtime_error(context + "room too small or already booked.");
+        if (!person.isAvailable || !slot.staff.insert(person.ID).second)
+            throw runtime_error(context + "invigilator unavailable or already booked.");
+
+        const int dailyLimit = min(person.maxDuties, rules.dutiesPerDay);
+        if (++day.duties[person.ID] > dailyLimit)
+            throw runtime_error(context + "invigilator daily limit exceeded.");
+        if (--required[{exam.batchID,exam.course.code}] < 0)
+            throw runtime_error(context + "unexpected or duplicate exam.");
         checked.push_back(exam);
     }
     for (const auto &entry : required)
         if (entry.second) throw runtime_error("Missing examination for " + entry.first.first);
+}
+
+// Explore each day on a copy. Most Gaps First selects a subset of these
+// sessions, so this pass must not reserve real rooms or count real duties.
+static vector<Exam> freeSessions(const Batch &batch, const vector<Date> &dates,
+                                 const map<Date,Day> &bookings, const map<string,int> &totals,
+                                 const vector<Classroom> &rooms, const vector<Invigilator> &staff,
+                                 const Rules &rules)
+{
+    vector<Exam> candidates;
+    for (const auto &date : dates) {
+        auto existing=bookings.find(date);
+        Day day=existing==bookings.end() ? Day{} : existing->second;
+        auto provisional=totals;
+        int count=0;
+        for (const auto *period : {"AM","PM"}) {
+            Exam exam{};
+            exam.date=date;
+            exam.batchID=batch.batchID;
+            exam.slot.Time=period;
+            if (!assignResources(exam,batch.studentCount,day,provisional,rooms,staff,rules)) continue;
+            candidates.push_back(exam);
+            if (++count==rules.examsPerDay) break;
+        }
+    }
+    return candidates;
 }
 
 Schedule generateSchedule(vector<Batch> batches, const vector<Classroom> &rooms,
@@ -197,21 +233,7 @@ Schedule generateSchedule(vector<Batch> batches, const vector<Classroom> &rooms,
             vector<Course> electives;
             for (const auto &c : b.courses)
                 (c.type=="Elective" ? electives : core.courses).push_back(c);
-            vector<Exam> candidates;
-            for (const auto &date : dates) {
-                auto day = bookings[date];
-                auto provisional = totals;
-                int count = 0;
-                for (const auto *period : {"AM","PM"}) {
-                    Exam exam{};
-                    exam.date = date;
-                    exam.batchID = b.batchID;
-                    exam.slot.Time = period;
-                    if (!assignResources(exam,b.studentCount,day,provisional,rooms,staff,rules)) continue;
-                    candidates.push_back(exam);
-                    if (++count == rules.examsPerDay) break;
-                }
-            }
+            auto candidates=freeSessions(b,dates,bookings,totals,rooms,staff,rules);
             if (candidates.size() < core.courses.size()) { failed=b.batchID; break; }
             mostGaps(candidates,core,rules);
             for (auto exam : candidates) {

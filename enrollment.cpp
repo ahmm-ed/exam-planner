@@ -1,7 +1,9 @@
 #include "planner.hpp"
 #include <algorithm>
 
-// Each candidate can share no students with any already selected course.
+// A and B may have 30 students each in a batch of 40 if they overlap.
+// If they share nobody, they need 60 different students. Check every set
+// of mutually separate groups, skipping branches whose total already fits.
 // Return the first set that would need more seats than the batch contains.
 static string checkTotals(const map<string, ElectiveGroup> &groups,
                           vector<string> candidates, int limit,

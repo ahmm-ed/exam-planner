@@ -19,8 +19,8 @@
 #include <QHeaderView>
 #include <QMessageBox>
 
-MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent), ui(new Ui::MainWindow)
+MainWindow::MainWindow(QWidget *parent, const QString &resourceFile)
+    : QMainWindow(parent), ui(new Ui::MainWindow), resourcePath(resourceFile)
 {
     ui->setupUi(this);
     try {
@@ -150,22 +150,8 @@ void MainWindow::displayCourses()
             && !code.contains(search, Qt::CaseInsensitive))
             continue;
 
-        ui->coursesTable->insertRow(row);
-
-        ui->coursesTable->setItem(
-            row, 0, new QTableWidgetItem(code));
-
-        ui->coursesTable->setItem(
-            row, 1, new QTableWidgetItem(name));
-
-        ui->coursesTable->setItem(
-            row, 2, new QTableWidgetItem(
-                QString::number(c.creditHours)));
-
-        ui->coursesTable->setItem(
-            row, 3, new QTableWidgetItem(
-                QString::fromStdString(c.type)));
-
+        appendRow(ui->coursesTable,{code,name,QString::number(c.creditHours),
+                                    QString::fromStdString(c.type)});
         totalCredits += c.creditHours;
         row++;
     }
@@ -180,14 +166,20 @@ void MainWindow::displayCourses()
 namespace {
 QString textOf(const string &s) { return QString::fromStdString(s); }
 
-void appendRow(QTableWidget *table, const QStringList &values)
+}
+
+void MainWindow::appendRow(QTableWidget *table, const QStringList &values)
 {
     int row = table->rowCount();
     table->insertRow(row);
-    for (int i=0; i<values.size(); ++i)
-        table->setItem(row,i,new QTableWidgetItem(values[i]));
+    for (int i=0; i<values.size(); ++i) {
+        auto *cell=new QTableWidgetItem(values[i]);
+        cell->setToolTip(values[i]);
+        table->setItem(row,i,cell);
+    }
 }
 
+namespace {
 QString documents() { return QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation); }
 
 bool writeFile(const QString &path, const QByteArray &data)
@@ -199,19 +191,7 @@ bool writeFile(const QString &path, const QByteArray &data)
 
 void MainWindow::initializePlanner()
 {
-    try {
-        classrooms = loadClassrooms();
-        invigilators = loadInvigilators();
-        if (classrooms.empty() || invigilators.empty())
-            throw runtime_error("Check data/classrooms.csv and data/invigilators.csv.");
-    } catch (const std::exception &e) {
-        QMessageBox::warning(this,tr("Resource file error"),textOf(e.what()));
-    }
-    for (const auto &room : classrooms)
-        appendRow(ui->roomsTable,{textOf(room.roomID),QString::number(room.capacity)});
-    for (const auto &person : invigilators)
-        appendRow(ui->staffTable,{textOf(person.ID),textOf(person.name),QString::number(person.maxDuties),
-                                  person.isAvailable ? tr("Available") : tr("Unavailable")});
+    initializeResources();
 
     filters = {ui->filter1,ui->filter2,ui->filter3,ui->filter4,ui->filter5,ui->filter6};
     for (auto *filter : filters)
@@ -280,6 +260,7 @@ void MainWindow::displaySelectedBatches(bool changed)
 {
     dirty=changed;
     needsRegeneration=changed && (needsRegeneration || !schedule.exams.empty());
+    if (!resources.rooms.empty()) resourceStatus();
     ui->saveStatus->setText(changed ? tr("Unsaved changes. Save batches to keep them.") : QString());
     if (needsRegeneration) ui->saveStatus->setText(tr("Unsaved changes. Regenerate the datesheet."));
     set<string> unchecked;
@@ -387,16 +368,21 @@ void MainWindow::updateDashboard()
 {
     int count=0, available=0;
     for (const auto &b : batches) count+=int(b.courses.size());
-    for (const auto &person : invigilators) available+=person.isAvailable && person.maxDuties>0;
+    for (const auto &person : resources.staff) available+=person.isAvailable && person.maxDuties>0;
     ui->batchValue->setNum(int(batches.size()));
     ui->courseValue->setNum(count);
-    ui->roomValue->setNum(int(classrooms.size()));
+    ui->roomValue->setNum(int(resources.rooms.size()));
     ui->invigilatorValue->setNum(available);
     ui->batchCount->setText(tr("%1 of %2 batches").arg(batches.size()).arg(maxBatches));
     ui->addBatchBtn->setEnabled(batches.size()<maxBatches && !courses.empty());
     ui->createBatchBtn->setEnabled(ui->addBatchBtn->isEnabled());
     ui->saveBatchBtn->setEnabled(!batches.empty() || dirty);
-    ui->generateBtn->setEnabled(count && available && !classrooms.empty());
+    ui->generateBtn->setEnabled(count && available && !resources.rooms.empty());
+    QString reason;
+    if (resources.rooms.empty()) reason=tr("Check classroom and staff data on Resources.");
+    else if (!available) reason=tr("Make an invigilator available on Resources.");
+    else if (!count) reason=tr("Add a batch first.");
+    ui->generateBtn->setToolTip(reason);
 }
 
 void MainWindow::saveSelectedBatches()
@@ -503,7 +489,7 @@ void MainWindow::settings(bool save)
         QMessageBox::warning(this,tr("Session times"),tr("Set two non-overlapping sessions in order."));
         return;
     }
-    QSettings store("ExamPlanner","ExamPlanner");
+    QSettings store("ExamPlanner",QCoreApplication::applicationName());
     for (auto *time : {ui->session9,ui->session12,ui->session14,ui->session17}) {
         if (save) store.setValue(time->objectName(),time->time());
         else time->setTime(store.value(time->objectName(),time->time()).toTime());
@@ -539,10 +525,11 @@ void MainWindow::generate()
         ui->excludeSunday->isChecked(),ui->dailyExams->value(),ui->dailyDuties->value(),
         {0,ui->gap1->value(),ui->gap2->value(),ui->gap3->value(),ui->gap4->value()}};
     try {
-        schedule=generateSchedule(batches,classrooms,invigilators,rules);
+        schedule=generateSchedule(batches,resources.rooms,resources.staff,rules);
         if (needsRegeneration)
             ui->saveStatus->setText(dirty ? tr("Unsaved changes. Save batches to keep them.") : QString());
         needsRegeneration=false;
+        resourceStatus();
         ui->examCalendar->setSelectedDate(schedule.exams.front().date);
         displaySchedule();
     } catch (const std::exception &error) {
@@ -590,7 +577,7 @@ void MainWindow::displaySchedule()
     if (!ui->dayExams->count())
         ui->dayExams->addItem(count ? tr("No exams on this day. Select a highlighted date.")
                                     : tr("No exams to display."));
-    ui->examStatus->setText(needsRegeneration ? tr("Batches changed. Regenerate the datesheet.") : tr("%1 of %2 exams included in export").arg(count).arg(schedule.exams.size()));
+    ui->examStatus->setText(needsRegeneration ? tr("Inputs changed. Regenerate the datesheet.") : tr("%1 of %2 exams included in export").arg(count).arg(schedule.exams.size()));
     ui->exportBtn->setEnabled(count>0);
 }
 

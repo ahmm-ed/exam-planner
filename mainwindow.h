@@ -1,9 +1,10 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
-#include "planner.hpp"
+#include "resources.h"
 #include <QMainWindow>
 
 class QCheckBox;
+class QTableWidget;
 QT_BEGIN_NAMESPACE
 namespace Ui {
 class MainWindow;
@@ -15,7 +16,7 @@ class MainWindow : public QMainWindow
     Q_OBJECT
 
 public:
-    explicit MainWindow(QWidget *parent = nullptr);
+    explicit MainWindow(QWidget *parent = nullptr, const QString &resourceFile = {});
     ~MainWindow() override;
 
 private:
@@ -23,8 +24,15 @@ private:
     // Project data
     vector<Course> courses;
     vector<Batch> batches;
-    vector<Classroom> classrooms;
-    vector<Invigilator> invigilators;
+    Resources resources;
+    QString resourcePath;
+    void initializeResources();
+    static void appendRow(QTableWidget *table, const QStringList &values);
+    void refreshResources();
+    void editResource(bool room, bool adding = false);
+    void removeResource(bool room);
+    bool applyResources(const Resources &edited, const QString &feedback);
+    void resourceStatus(const QString &feedback = {});
 
     // Course GUI functions
     void populateDegrees();
