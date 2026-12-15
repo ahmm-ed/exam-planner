@@ -1,0 +1,8 @@
+build/
+.qtcreator/
+*.user
+*.autosave
+*.preGUI-backup
+*.exe
+*.obj
+*.o

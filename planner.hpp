@@ -5,6 +5,8 @@
 #pragma once
 using namespace std;
 
+
+
 struct Date {
     int day;
     int month;
@@ -80,3 +82,12 @@ vector<Course> loadCourses();
 vector<Classroom> loadClassrooms();
 vector<Invigilator> loadInvigilators();
 
+vector<string> getDegrees(const vector<Course>& courses);
+
+vector<int> getSemesters(const vector<Course>& courses, string degree);
+
+vector<Course> getCourses(const vector<Course>& courses, string degree, int semester);
+
+vector<Course> getElectives(const vector<Course>& courses, string degree, int semester);
+
+bool isDuplicateBatch(const vector<Batch>& batches, string degree, int semester);
