@@ -9,41 +9,34 @@ using namespace std;
 
 
 
-vector<string> getDegrees(const vector<Course>& courses){
+vector<string> getDegrees(const vector<Course>& courses)
+{
+    // Preserve the order of the catalogue, listing each degree once.
     vector<string> degrees;
-    for (int i=0;i<courses.size();i++){
-        bool exists = false;
-        for (int j=0;j<degrees.size();j++){
-            if (courses[i].degree == degrees[j]){
-                exists = true;
-                break;
-            }
-        }
-        if (!exists) {
-            degrees.push_back(courses[i].degree);
-        }
-    }
+    set<string> seen;
+    for (const auto &course : courses)
+        if (seen.insert(course.degree).second) degrees.push_back(course.degree);
     return degrees;
 }
 
-vector<Course> getCourses(const vector<Course>& courses, string degree, int semester){
-    vector<Course> selectedCourses;
-    for (int i=0;i<courses.size();i++){
-        if ((courses[i].degree == degree) && (courses[i].semester == semester) && courses[i].type == "Core") {
-            selectedCourses.push_back(courses[i]);
-        }
-    }
-    return selectedCourses;
+static vector<Course> coursesOfType(const vector<Course>& courses, const string &degree,
+                                    int semester, const string &type)
+{
+    vector<Course> result;
+    for (const auto &course : courses)
+        if (course.degree == degree && course.semester == semester && course.type == type)
+            result.push_back(course);
+    return result;
 }
 
-vector<Course> getElectives(const vector<Course> & courses, string degree, int semester){
-    vector<Course> selectedElectives;
-    for (int i=0;i<courses.size();i++){
-        if ((courses[i].degree == degree) && (courses[i].semester == semester) && (courses[i].type == "Elective")){
-            selectedElectives.push_back(courses[i]);
-        }
-    }
-    return selectedElectives;
+vector<Course> getCourses(const vector<Course>& courses, string degree, int semester)
+{
+    return coursesOfType(courses, degree, semester, "Core");
+}
+
+vector<Course> getElectives(const vector<Course>& courses, string degree, int semester)
+{
+    return coursesOfType(courses, degree, semester, "Elective");
 }
 
 vector<int> getSemesters(const vector<Course>& courses, string degree) {
@@ -111,72 +104,9 @@ vector<Course> loadCourses() {
     return courses;
 }
 
-vector<Classroom> loadClassrooms(){
-    vector<Classroom> classrooms;
-    ifstream file("data/classrooms.csv");
-    string line;
-    getline (file,line);
-    while (getline(file,line)){
-
-        if (line.empty()) continue;
-        stringstream ss(line);
-        string value;
-        Classroom classroom;
-
-        getline(ss, classroom.roomID, ',');
-        getline(ss,value);
-        classroom.capacity = stoi(value);
-        classrooms.push_back(classroom);
-    }
-    return classrooms;
-}
-
-vector<Invigilator> loadInvigilators(){
-    vector<Invigilator> invigilators;
-    ifstream file ("data/invigilators.csv");
-    string line;
-    getline(file,line);
-    while (getline(file,line)){
-        if (line.empty()) continue;
-        stringstream ss(line);
-        string value;
-        Invigilator invigilator;
-
-        getline(ss,invigilator.ID,',');
-
-        getline(ss,invigilator.name,',');
-        getline(ss,value,',');
-        invigilator.maxDuties = stoi(value);
-        getline(ss,value);
-        invigilator.isAvailable = (value == "true");
-        invigilators.push_back(invigilator);
-        
-    }
-    return invigilators;
-}
-
-bool isDuplicateBatch(const vector<Batch> &batches,string degree,int semester){
-
-    for (int i =0;i<batches.size();i++){
-        if ((batches[i].degree == degree) && (batches[i].semester == semester)){
-            return true;
-        }
-    }
+bool isDuplicateBatch(const vector<Batch> &batches, string degree, int semester)
+{
+    for (const auto &batch : batches)
+        if (batch.degree == degree && batch.semester == semester) return true;
     return false;
-}
-
-void displayBatches(vector<Batch> batch){
-    for(int i =0;i<batch.size();i++){
-        cout<<"Batch"<< i<<": ";
-        cout<<"degree: "<<batch[i].degree<<" ";
-        cout<<"semester: "<<batch[i].semester<<" ";
-        cout<<"students: "<<batch[i].studentCount<<endl;
-        for(int j =0;i<batch[i].courses.size();j++){
-            cout<<"Course"<< j<<": ";
-            cout<<"code: "<< batch[i].courses[j].code<<" ";
-            cout<<"name: "<<batch[i].courses[j].name<<" ";
-            cout<<"credit hours: "<<batch[i].courses[j].creditHours<<endl;
-        }
-    cout<<"total courses for batch "<<i<<": "<<batch[i].courses.size();
-    }
 }
