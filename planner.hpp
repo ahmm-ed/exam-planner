@@ -7,11 +7,9 @@ using namespace std;
 
 
 
-struct Date {
-    int day;
-    int month;
-    int year;
-};
+#include <QDate>
+#include <array>
+using Date = QDate;
 
 struct TimeSlot {
     string Time; // AM or PM
@@ -40,7 +38,7 @@ struct Classroom {
 };
 
 struct Invigilator {
-    int ID;
+    string ID;
     string name;
     int maxDuties;
     bool isAvailable = true;
@@ -91,3 +89,16 @@ vector<Course> getCourses(const vector<Course>& courses, string degree, int seme
 vector<Course> getElectives(const vector<Course>& courses, string degree, int semester);
 
 bool isDuplicateBatch(const vector<Batch>& batches, string degree, int semester);
+struct Rules {
+    QDate start, end;
+    bool excludeSaturday, excludeSunday;
+    int examsPerDay, dutiesPerDay;
+    array<int, 5> gaps;
+};
+
+vector<Date> generateDates(const Rules &rules);
+int getPreparationGap(const Course &course, const Rules &rules);
+void mostGaps(vector<Exam> &sessions, const Batch &batch, const Rules &rules);
+Schedule generateSchedule(vector<Batch> batches, const vector<Classroom> &rooms,
+                          const vector<Invigilator> &staff, const Rules &rules);
+void validateSchedule(const Schedule &schedule, const vector<Batch> &batches, const Rules &rules);
