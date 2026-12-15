@@ -24,8 +24,8 @@
 QCheckBox::indicator {width:14px;height:14px;border:1px solid #8595aa;border-radius:4px;background:white;} QCheckBox::indicator:checked {background:#2563eb;border:2px solid #b2ceff;} QWidget {font:14px &quot;Segoe UI&quot;;color:#182941;}
 QFrame#rail {background:#0f172a;border:0;}
 QLabel#brand {font:700 23px &quot;Segoe UI&quot;;color:white;padding:25px 18px;}
-QLabel#railCaption,QLabel#foot {color:#94aaca;padding:12px 22px;font:600 11px &quot;Segoe UI&quot;;letter-spacing:1px;}
-QLabel#foot {padding-bottom:22px;}
+QLabel#railCaption {color:#94aaca;padding:12px 22px;font:600 11px &quot;Segoe UI&quot;;letter-spacing:1px;}
+
 QLabel[objectName$=&quot;Title&quot;] {font:700 29px &quot;Segoe UI&quot;;color:#102340;}
 QLabel[objectName$=&quot;Subtitle&quot;], QLabel[objectName$=&quot;Caption&quot;] {color:#526680;}
 QLabel[objectName$=&quot;Heading&quot;] {font:600 18px &quot;Segoe UI&quot;;}
@@ -80,7 +80,7 @@ QCalendarWidget QAbstractItemView {background:white;selection-background-color:#
         <height>16777215</height>
        </size>
       </property>
-      <layout class="QVBoxLayout" name="element1" stretch="0,0,1,0">
+      <layout class="QVBoxLayout" name="element1" stretch="0,0,1">
        <property name="spacing">
         <number>5</number>
        </property>
@@ -187,13 +187,6 @@ QListWidget::item:selected {
            <string>Settings</string>
           </property>
          </item>
-        </widget>
-       </item>
-       <item>
-        <widget class="QLabel" name="foot">
-         <property name="text">
-          <string>Datesheet planner</string>
-         </property>
         </widget>
        </item>
       </layout>
@@ -1267,7 +1260,7 @@ QListWidget::item:selected {
        </layout>
       </widget>
       <widget class="QWidget" name="datesheetPage">
-       <layout class="QVBoxLayout" name="element52" stretch="0,0,0,1,0">
+       <layout class="QVBoxLayout" name="element52" stretch="0,0,0,0,1,0">
         <property name="spacing">
          <number>17</number>
         </property>
@@ -1498,6 +1491,9 @@ QListWidget::item:selected {
            </item>
           </layout>
          </widget>
+        </item>
+        <item>
+         <widget class="QComboBox" name="comboBox"/>
         </item>
         <item>
          <widget class="QGroupBox" name="batchFilters">
@@ -2229,11 +2225,10 @@ QListWidget::item:selected {
            <number>0</number>
           </property>
           <item>
-           <widget class="QLabel" name="element79">
-            <property name="text">
-             <string>Preview only. Changes reset when you close the app.</string>
-            </property>
-           </widget>
+           <spacer name="settingsFooterSpacer">
+            <property name="orientation"><enum>Qt::Horizontal</enum></property>
+            <property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property>
+           </spacer>
           </item>
           <item>
            <widget class="QPushButton" name="saveSettingsBtn">

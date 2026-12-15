@@ -1,12 +1,24 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include <QHeaderView>
+#include <QMessageBox>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent), ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
-    courses = loadCourses();
+    try {
+        courses = loadCourses();
+    } catch (const std::exception& error) {
+        QMessageBox::critical(this, tr("Course file error"), QString::fromStdString(error.what()));
+    }
+    populateBatchDegrees();
+    populateBatchSemesters();
+    connect(ui->batchDegree, &QComboBox::currentIndexChanged,
+            this, &MainWindow::populateBatchSemesters);
+    connect(ui->batchSemester, &QComboBox::currentIndexChanged,
+            this, &MainWindow::showBatchCourses);
+
     populateDegrees();
     populateSemesters();
     displayCourses();
@@ -52,9 +64,6 @@ MainWindow::MainWindow(QWidget *parent)
     ui->examCalendar->setVerticalHeaderFormat(QCalendarWidget::NoVerticalHeader);
     ui->examCalendar->setFirstDayOfWeek(Qt::Monday);
     ui->examCalendar->setGridVisible(true);
-    for (auto *child : findChildren<QAbstractButton *>())
-        if (!child->isEnabled())
-            child->setToolTip(tr("Preview only. This feature is not connected yet."));
 }
 
 MainWindow::~MainWindow()
@@ -155,4 +164,52 @@ void MainWindow::displayCourses()
 
     ui->totalCredits->setText(
         "Credit hours: " + QString::number(totalCredits));
+}
+
+void MainWindow::populateBatchDegrees()
+{
+    ui->batchDegree->clear();
+    ui->batchDegree->addItem(tr("Select degree"));
+    for (const auto &degree : getDegrees(courses))
+        ui->batchDegree->addItem(QString::fromStdString(degree));
+
+    ui->batchDegree->setEnabled(ui->batchDegree->count() > 1);
+}
+
+void MainWindow::populateBatchSemesters()
+{
+    ui->batchSemester->clear();
+    ui->batchSemester->addItem(tr("Select semester"));
+    if (ui->batchDegree->currentIndex() > 0) {
+        const auto degree = ui->batchDegree->currentText().toStdString();
+        for (int semester : getSemesters(courses, degree))
+            ui->batchSemester->addItem(QString::number(semester), semester);
+    }
+    ui->batchSemester->setEnabled(ui->batchSemester->count() > 1);
+}
+
+void MainWindow::showBatchCourses()
+{
+    ui->coreCoursesList->clear();
+    ui->electivesList->clear();
+    if (ui->batchDegree->currentIndex() <= 0 || ui->batchSemester->currentIndex() <= 0)
+        return;
+
+    const auto degree = ui->batchDegree->currentText().toStdString();
+    const int semester = ui->batchSemester->currentData().toInt();
+    for (const auto &course : courses) {
+        if (course.degree != degree || course.semester != semester)
+            continue;
+
+        const QString label = tr("%1 - %2 (%3 CH)")
+            .arg(QString::fromStdString(course.code), QString::fromStdString(course.name))
+            .arg(course.creditHours);
+        if (course.type == "Core") {
+            ui->coreCoursesList->addItem(label);
+        } else if (course.type == "Elective") {
+            auto *item = new QListWidgetItem(label, ui->electivesList);
+            item->setData(Qt::UserRole, QString::fromStdString(course.code));
+            item->setCheckState(Qt::Unchecked);
+        }
+    }
 }

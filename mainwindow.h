@@ -29,6 +29,20 @@ private:
     void populateDegrees();
     void populateSemesters();
     void displayCourses();
+    void populateBatchDegrees();
+    void populateBatchSemesters();
+    void showBatchCourses();
 };
-#endif // MAINWINDOW_H
 
+// Batch management
+void addBatch();
+void removeBatch();
+void displaySelectedBatches();
+
+// Dashboard
+void updateDashboard();
+
+// Persistence
+void saveSelectedBatches();
+void loadSelectedBatches();
+#endif // MAINWINDOW_H
