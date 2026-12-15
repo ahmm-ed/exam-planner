@@ -3,6 +3,7 @@
 #include "planner.hpp"
 #include <QMainWindow>
 
+class QCheckBox;
 QT_BEGIN_NAMESPACE
 namespace Ui {
 class MainWindow;
@@ -32,17 +33,23 @@ private:
     void populateBatchDegrees();
     void populateBatchSemesters();
     void showBatchCourses();
+
+    Schedule schedule;
+    vector<QCheckBox*> filters;
+    void addBatch();
+    void removeBatch();
+    void displaySelectedBatches();
+    void updateDashboard();
+    void saveSelectedBatches();
+    void loadSelectedBatches();
+    void initializePlanner();
+    void invalidateSchedule();
+    void generate();
+    void displaySchedule();
+    void exportICS();
+    void settings(bool save);
+    bool validTimes() const;
+    QStringList sessionTimes(const Exam &exam) const;
+    bool visibleExam(const Exam &exam) const;
 };
-
-// Batch management
-void addBatch();
-void removeBatch();
-void displaySelectedBatches();
-
-// Dashboard
-void updateDashboard();
-
-// Persistence
-void saveSelectedBatches();
-void loadSelectedBatches();
-#endif // MAINWINDOW_H
+#endif

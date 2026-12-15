@@ -142,8 +142,7 @@ vector<Invigilator> loadInvigilators(){
         string value;
         Invigilator invigilator;
 
-        getline(ss,value,',');
-        invigilator.ID = stoi(value);
+        getline(ss,invigilator.ID,',');
 
         getline(ss,invigilator.name,',');
         getline(ss,value,',');
@@ -172,8 +171,8 @@ void displayBatches(vector<Batch> batch){
         cout<<"degree: "<<batch[i].degree<<" ";
         cout<<"semester: "<<batch[i].semester<<" ";
         cout<<"students: "<<batch[i].studentCount<<endl;
-        for(int j =0;i<batch[j].courses.size();j++){
-            cout<<"Course"<< i<<": ";
+        for(int j =0;i<batch[i].courses.size();j++){
+            cout<<"Course"<< j<<": ";
             cout<<"code: "<< batch[i].courses[j].code<<" ";
             cout<<"name: "<<batch[i].courses[j].name<<" ";
             cout<<"credit hours: "<<batch[i].courses[j].creditHours<<endl;
