@@ -1,0 +1,47 @@
+[
+    {
+        "degree": "BSDS",
+        "electives": [
+        ],
+        "groups": {
+        },
+        "semester": 2,
+        "students": 50
+    },
+    {
+        "degree": "BSCS",
+        "electives": [
+            "CS321",
+            "CS340",
+            "CS425"
+        ],
+        "groups": {
+            "CS321": {
+                "disjoint": [
+                ],
+                "students": 13
+            },
+            "CS340": {
+                "disjoint": [
+                ],
+                "students": 16
+            },
+            "CS425": {
+                "disjoint": [
+                ],
+                "students": 17
+            }
+        },
+        "semester": 5,
+        "students": 50
+    },
+    {
+        "degree": "BESE",
+        "electives": [
+        ],
+        "groups": {
+        },
+        "semester": 1,
+        "students": 1
+    }
+]

@@ -196,6 +196,7 @@ void MainWindow::initializePlanner()
     filters = {ui->filter1,ui->filter2,ui->filter3,ui->filter4,ui->filter5,ui->filter6};
     for (auto *filter : filters)
         connect(filter,&QCheckBox::toggled,this,&MainWindow::displaySchedule);
+    ui->settingsSubtitle->hide();
     settings(false);
     connect(ui->filterElectivesBtn,&QPushButton::clicked,this,&MainWindow::filterElectives);
     connect(ui->addBatchBtn,&QPushButton::clicked,this,[this]{editBatch();});
@@ -504,6 +505,7 @@ void MainWindow::settings(bool save)
     }
     if (save) {
         store.sync();
+        ui->settingsSubtitle->show();
         ui->settingsSubtitle->setText(store.status()==QSettings::NoError
             ? tr("Settings saved.") : tr("Could not save settings."));
     }

@@ -1,21 +1,27 @@
-# ExamPlanner | Resource editing and scheduling
+# Campus Examination Date-Sheet Generator
 
-## Edit a resource
+ExamPlanner schedules exams for up to six batches, assigns rooms and invigilators, checks conflicts and exports filtered .ics calendars.
 
-On **Resources**, use **Add** under Classrooms or Invigilators. Enter a unique ID for that list and fill in the details. IDs stay fixed after saving. Select a row and choose **Edit** or double-click it to change its details.
+## Windows 10/11 (64-bit)
 
-Choose **Remove** and confirm to delete the selected entry. Empty lists stay empty after restarting. To generate a schedule, add at least one room and one available invigilator.
+1. Extract the ZIP so `C:\ExamPlanner\CMakeLists.txt` exists.
+2. Install [MSYS2](https://www.msys2.org/). Open **MSYS2 UCRT64** and run `pacman -Syu`. If it closes, reopen and repeat.
+3. Run these commands in UCRT64. Only the last line is needed on later runs.
 
-- A room has a positive exam capacity. Each exam must fit in one room.
-- An invigilator has a name, a daily limit of one or two duties, and an availability checkbox. Clear the checkbox to give someone no duties. The lower of their personal limit and the limit under Settings applies.
-- **Save changes** writes the edits immediately. **Cancel** leaves the saved file and current schedule untouched. A real change clears existing assignments. Generate a new datesheet before exporting it.
+```bash
+pacman -S --needed mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,qt6-base}
+cmake -S /c/ExamPlanner -B /c/ExamPlanner/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build /c/ExamPlanner/build --parallel 2
+/c/ExamPlanner/build/ExamPlanner.exe
+```
 
-## Where the data lives
+## Try the sample
 
-The first run reads data/classrooms.csv and data/invigilators.csv. The first successful edit saves a complete resource list to resources.json under the current user's Qt AppLocalDataLocation. Hover over the Resources subtitle to see the exact path. On Windows it is normally under %LOCALAPPDATA%\ExamPlanner. This is separate from Save batches and from the build tree.
+Under **Batches → Load batches**, open `data/batches.json`. In **Datesheet**, select **4–29 January 2027** and click **Generate datesheet**. With default settings and resources, expect 20 exams across three batches.
 
-To return to the bundled defaults, close the app, move resources.json to a backup location, then reopen. If a saved file is damaged the app reports the error and leaves that file alone. A classroom or invigilator change in a CSV will only take effect when there is no saved resource list.
+![Generated datesheet](evidence/schedule.png)
+![Warning when the end date precedes the start date](evidence/invalid-dates.png)
 
-## Build and run
+**Save Batches** writes JSON. Room and staff edits save automatically.
 
-Open CMakeLists.txt in Qt Creator with a Qt 6.5 or newer desktop kit. Configure, build and run ExamPlanner. CMake copies the three CSV files to the build directory. Use the build directory as the working directory.
+[Six-batch test results](evidence/test-results.png)
