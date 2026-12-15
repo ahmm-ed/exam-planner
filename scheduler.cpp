@@ -1,5 +1,6 @@
 #include "planner.hpp"
 #include <algorithm>
+#include <limits>
 #include <map>
 #include <set>
 #include <stdexcept>
@@ -7,12 +8,12 @@
 
 namespace {
 struct Bookings {
-    set<string> rooms, staff, batches;
+    set<string> rooms, staff;
 };
 
 struct Day {
     map<string, Bookings> slotsUsed;
-    map<string,int> duties, exams;
+    map<string,int> duties;
 };
 
 // Try an assignment on a copy of today's bookings, then commit only chosen slots.
@@ -34,6 +35,7 @@ bool assignResources(Exam &exam, int students, Day &day, map<string,int> &totals
         if (!teacher || totals[person.ID] < totals[teacher->ID]) teacher = &person;
     }
     if (!teacher) return false;
+    exam.students = students;
     exam.room = *room;
     exam.invigilator = *teacher;
     busy.rooms.insert(room->roomID);
@@ -44,30 +46,121 @@ bool assignResources(Exam &exam, int students, Day &day, map<string,int> &totals
 }
 }
 
+int getExamStudentCount(const Batch &batch, const Course &course)
+{
+    auto it=batch.groups.find(course.code);
+    if (course.type!="Elective" || it==batch.groups.end()) return batch.studentCount;
+    return it->second.students;
+}
+
+bool hasStudentConflict(const Batch &batch, const Course &a, const Course &b)
+{
+    if (a.type!="Elective" || b.type!="Elective" || a.code==b.code) return true;
+    auto x=batch.groups.find(a.code), y=batch.groups.find(b.code);
+    if (x==batch.groups.end() || y==batch.groups.end()) return true;
+    return x->second.students+y->second.students>batch.studentCount ||
+           !x->second.disjoint.count(b.code) || !y->second.disjoint.count(a.code);
+}
+
+namespace {
+// Both fixed sessions share a day when the daily limit is one.
+bool compatible(const Batch &batch, const Exam &candidate, const vector<Exam> &placed,
+                const Rules &rules)
+{
+    int seats=candidate.students;
+    for (const auto &other : placed) {
+        if (other.batchID!=batch.batchID || other.date!=candidate.date) continue;
+        const bool simultaneous=other.slot.Time==candidate.slot.Time;
+        if (simultaneous) seats+=other.students;
+        if ((simultaneous || rules.examsPerDay==1) &&
+            hasStudentConflict(batch,candidate.course,other.course)) return false;
+    }
+    return seats<=batch.studentCount;
+}
+
+// A short break only affects a student who could sit both exams. Count
+// weekends as preparation days and favor parallel groups when scores tie.
+int placementCost(const Batch &batch, const Exam &exam, const vector<Exam> &placed,
+                  const Rules &rules)
+{
+    int cost=0;
+    bool parallel=false;
+    for (const auto &other : placed) {
+        if (other.batchID!=batch.batchID) continue;
+        if (!hasStudentConflict(batch,exam.course,other.course)) {
+            if (exam.date==other.date && exam.slot.Time==other.slot.Time) parallel=true;
+            continue;
+        }
+        bool later=tie(exam.date,exam.slot.Time)>tie(other.date,other.slot.Time);
+        const auto &next=later ? exam.course : other.course;
+        int distance=abs(int(exam.date.daysTo(other.date)));
+        int missing=max(0,getPreparationGap(next,rules)-max(0,distance-1));
+        cost+=missing*next.creditHours*10;
+        if (distance==0 && getPreparationGap(next,rules)>0) cost+=10;
+    }
+    return cost+(parallel ? 0 : 1);
+}
+
+bool placeElectives(const Batch &batch, vector<Course> electives, Schedule &result,
+                    const vector<Date> &dates, map<Date,Day> &bookings, map<string,int> &totals,
+                    const vector<Classroom> &rooms, const vector<Invigilator> &staff, const Rules &rules)
+{
+    stable_sort(electives.begin(),electives.end(),[&](const Course &a,const Course &b) {
+        return make_pair(getPreparationGap(a,rules),getExamStudentCount(batch,a)) >
+               make_pair(getPreparationGap(b,rules),getExamStudentCount(batch,b));
+    });
+    for (const auto &course : electives) {
+        Exam best{};
+        int lowest=numeric_limits<int>::max();
+        for (const auto &date : dates) {
+            for (const auto *period : {"AM","PM"}) {
+                Exam exam{course,batch.batchID,date,{period},{},{},getExamStudentCount(batch,course)};
+                if (!compatible(batch,exam,result.exams,rules)) continue;
+                int cost=placementCost(batch,exam,result.exams,rules);
+                if (cost>=lowest) continue;
+                auto day=bookings[date];
+                auto counts=totals;
+                if (!assignResources(exam,exam.students,day,counts,rooms,staff,rules)) continue;
+                best=exam;
+                lowest=cost;
+            }
+            if (lowest==0) break;
+        }
+        if (!best.date.isValid()) return false;
+        if (!assignResources(best,best.students,bookings[best.date],totals,rooms,staff,rules)) return false;
+        result.exams.push_back(best);
+    }
+    return true;
+}
+}
+
 void validateSchedule(const Schedule &schedule, const vector<Batch> &batches, const Rules &rules)
 {
     map<pair<string,string>,int> required;
-    map<string,int> sizes;
+    map<string,const Batch*> byID;
     map<Date,Day> days;
+    vector<Exam> checked;
     for (const auto &batch : batches) {
-        sizes[batch.batchID] = batch.studentCount;
+        byID[batch.batchID]=&batch;
         for (const auto &c : batch.courses) ++required[{batch.batchID,c.code}];
     }
     for (const auto &exam : schedule.exams) {
-        auto &day = days[exam.date];
-        auto &slot = day.slotsUsed[exam.slot.Time];
-        const auto &person = exam.invigilator;
+        auto &day=days[exam.date];
+        auto &slot=day.slotsUsed[exam.slot.Time];
+        const auto &person=exam.invigilator;
+        const Batch &batch=*byID.at(exam.batchID);
         if (exam.date < rules.start || exam.date > rules.end ||
             (rules.excludeSaturday && exam.date.dayOfWeek()==6) ||
             (rules.excludeSunday && exam.date.dayOfWeek()==7) ||
-            !slot.batches.insert(exam.batchID).second ||
+            !compatible(batch,exam,checked,rules) ||
             !slot.rooms.insert(exam.room.roomID).second ||
             !slot.staff.insert(person.ID).second || !person.isAvailable ||
-            exam.room.capacity < sizes[exam.batchID] ||
+            exam.students!=getExamStudentCount(batch,exam.course) || exam.students<1 ||
+            exam.room.capacity < exam.students ||
             ++day.duties[person.ID] > min(person.maxDuties, rules.dutiesPerDay) ||
-            ++day.exams[exam.batchID] > rules.examsPerDay ||
             --required[{exam.batchID,exam.course.code}] < 0)
             throw runtime_error("Conflicting examination assignment for " + exam.batchID);
+        checked.push_back(exam);
     }
     for (const auto &entry : required)
         if (entry.second) throw runtime_error("Missing examination for " + entry.first.first);
@@ -83,8 +176,12 @@ Schedule generateSchedule(vector<Batch> batches, const vector<Classroom> &rooms,
     });
     for (const auto &b : batches) {
         if (b.courses.empty()) throw runtime_error("No courses selected for " + b.batchID);
-        if (none_of(rooms.begin(),rooms.end(),[&](const Classroom &r){return r.capacity>=b.studentCount;}))
-            throw runtime_error("No single room fits " + b.batchID + ".");
+        for (const auto &c : b.courses) {
+            const int students=getExamStudentCount(b,c);
+            if (students<1 || students>b.studentCount) throw runtime_error("Invalid enrollment: "+c.code);
+            if (none_of(rooms.begin(),rooms.end(),[&](const Classroom &r){return r.capacity>=students;}))
+                throw runtime_error("No single room fits " + b.batchID + " " + c.code + ".");
+        }
     }
 
     // A different batch order can resolve conflicts in a tight date range.
@@ -95,6 +192,11 @@ Schedule generateSchedule(vector<Batch> batches, const vector<Classroom> &rooms,
         map<string,int> totals;
         failed.clear();
         for (const auto &b : batches) {
+            Batch core=b;
+            core.courses.clear();
+            vector<Course> electives;
+            for (const auto &c : b.courses)
+                (c.type=="Elective" ? electives : core.courses).push_back(c);
             vector<Exam> candidates;
             for (const auto &date : dates) {
                 auto day = bookings[date];
@@ -110,8 +212,8 @@ Schedule generateSchedule(vector<Batch> batches, const vector<Classroom> &rooms,
                     if (++count == rules.examsPerDay) break;
                 }
             }
-            if (candidates.size() < b.courses.size()) { failed=b.batchID; break; }
-            mostGaps(candidates,b,rules);
+            if (candidates.size() < core.courses.size()) { failed=b.batchID; break; }
+            mostGaps(candidates,core,rules);
             for (auto exam : candidates) {
                 auto &day = bookings[exam.date];
                 // Rebalance duties using only confirmed exams.
@@ -122,6 +224,10 @@ Schedule generateSchedule(vector<Batch> batches, const vector<Classroom> &rooms,
                 result.exams.push_back(exam);
             }
             if (!failed.empty()) break;
+            if (!placeElectives(b,electives,result,dates,bookings,totals,rooms,staff,rules)) {
+                failed=b.batchID;
+                break;
+            }
         }
         if (failed.empty()) {
             stable_sort(result.exams.begin(),result.exams.end(),[](const Exam &a,const Exam &b){

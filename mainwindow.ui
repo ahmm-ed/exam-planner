@@ -964,6 +964,11 @@ QListWidget::item:selected {
               </widget>
              </item>
              <item>
+              <widget class="QPushButton" name="editGroupsBtn">
+               <property name="text"><string>Edit enrollment</string></property>
+              </widget>
+             </item>
+             <item>
               <widget class="QPushButton" name="removeBatchBtn">
                <property name="enabled">
                 <bool>false</bool>
@@ -1543,6 +1548,11 @@ QListWidget::item:selected {
              <property name="text">
               <string>Batch 6</string>
              </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="filterElectivesBtn">
+             <property name="text"><string>Electives...</string></property>
             </widget>
            </item>
           </layout>

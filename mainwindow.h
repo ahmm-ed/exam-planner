@@ -36,6 +36,9 @@ private:
 
     Schedule schedule;
     vector<QCheckBox*> filters;
+    set<pair<string,string>> hiddenElectives;
+    bool editEnrollment(Batch &batch);
+    void filterElectives();
     void addBatch();
     void removeBatch();
     void displaySelectedBatches();
