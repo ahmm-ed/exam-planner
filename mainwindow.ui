@@ -24,7 +24,6 @@
 QCheckBox::indicator {width:14px;height:14px;border:1px solid #8595aa;border-radius:4px;background:white;} QCheckBox::indicator:checked {background:#2563eb;border:2px solid #b2ceff;} QWidget {font:14px &quot;Segoe UI&quot;;color:#182941;}
 QFrame#rail {background:#0f172a;border:0;}
 QLabel#brand {font:700 23px &quot;Segoe UI&quot;;color:white;padding:25px 18px;}
-QLabel#railCaption {color:#94aaca;padding:12px 22px;font:600 11px &quot;Segoe UI&quot;;letter-spacing:1px;}
 
 QLabel[objectName$=&quot;Title&quot;] {font:700 29px &quot;Segoe UI&quot;;color:#102340;}
 QLabel[objectName$=&quot;Subtitle&quot;], QLabel[objectName$=&quot;Caption&quot;] {color:#526680;}
@@ -80,7 +79,7 @@ QCalendarWidget QAbstractItemView {background:white;selection-background-color:#
         <height>16777215</height>
        </size>
       </property>
-      <layout class="QVBoxLayout" name="element1" stretch="0,0,1">
+      <layout class="QVBoxLayout" name="element1" stretch="0,1">
        <property name="spacing">
         <number>5</number>
        </property>
@@ -100,13 +99,6 @@ QCalendarWidget QAbstractItemView {background:white;selection-background-color:#
         <widget class="QLabel" name="brand">
          <property name="text">
           <string>Exam Planner</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QLabel" name="railCaption">
-         <property name="text">
-          <string>WORKSPACE</string>
          </property>
         </widget>
        </item>
@@ -241,13 +233,6 @@ QListWidget::item:selected {
            <widget class="QLabel" name="dashboardTitle">
             <property name="text">
              <string>Dashboard</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QLabel" name="dashboardSubtitle">
-            <property name="text">
-             <string>Overview of your examination plan</string>
             </property>
            </widget>
           </item>
@@ -1493,7 +1478,9 @@ QListWidget::item:selected {
          </widget>
         </item>
         <item>
-         <widget class="QComboBox" name="comboBox"/>
+         <widget class="QLabel" name="dayHeading">
+          <property name="text"><string>Choose a highlighted day to see its exams.</string></property>
+         </widget>
         </item>
         <item>
          <widget class="QGroupBox" name="batchFilters">
@@ -1562,7 +1549,13 @@ QListWidget::item:selected {
          </widget>
         </item>
         <item>
-         <widget class="QCalendarWidget" name="examCalendar"/>
+         <layout class="QHBoxLayout" name="calendarRow" stretch="4,5">
+          <item><widget class="QCalendarWidget" name="examCalendar"/></item>
+          <item><widget class="QListWidget" name="dayExams">
+           <property name="wordWrap"><bool>true</bool></property>
+           <property name="spacing"><number>4</number></property>
+          </widget></item>
+         </layout>
         </item>
         <item>
          <layout class="QHBoxLayout" name="element50" stretch="1,0">
