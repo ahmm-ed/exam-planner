@@ -1,7 +1,1178 @@
 Degree,Semester,CourseCode,CourseName,CreditHours,Type
 BSDS,1,CS110,Fundamentals of Computer Programming,4,Core
-BSDS,1,MATH101,Calculus 1,3,Core
-BSDS,1,MATH161,Discrete Maths,3,Core
+BSDS,1,MATH101,Calculus & Analytical Geometry,3,Core
+BSDS,1,MATH161,Discrete Mathematics,3,Core
 BSDS,1,HU114,Functional English,3,Core
-BSDS,1,HU131,Understanding of Quran,1,Core
-BSDS,1,CS108,Application of Info. & Communication,3,Core
+BSDS,1,CS108,Application of Information & Communication Technologies,3,Core
+BSDS,1,HU131,Understanding of Quran-I,1,Core
+BSDS,2,CS220,Database Systems,4,Core
+BSDS,2,MATH222,Linear Algebra,3,Core
+BSDS,2,MATH234,Multivariable Calculus,3,Core
+BSDS,2,CS212,Object Oriented Programming (OOP),4,Core
+BSDS,2,EE223,Digital Logic Design,3,Core
+BSDS,2,HU132,Understanding of Quran-II,1,Core
+BSDS,3,MATH361,Probability & Statistics,3,Core
+BSDS,3,CS353,Information Security,3,Core
+BSDS,3,HU101,Islamic Studies,2,Core
+BSDS,3,CS272,Artificial Intelligence,3,Core
+BSDS,3,EE347,Computer Networks,3,Core
+BSDS,3,CS250,Data Structures & Algorithms,4,Core
+BSDS,4,DS401,Introduction to Data Science,3,Core
+BSDS,4,PHY102,Applied Physics,3,Core
+BSDS,4,ENGL104,Expository Writing,3,Core
+BSDS,4,CS234,Computer Organization and Assembly Language,3,Core
+BSDS,4,STAT222,Advance Statistics,3,Core
+BSDS,4,CS321,Advanced Database Systems,3,Elective
+BSDS,4,CS344,Web Engineering,4,Elective
+BSDS,4,CS352,Theory of Automata and Formal Languages,3,Elective
+BSDS,4,CS470,Machine Learning,3,Elective
+BSDS,4,CS471,Machine Learning,4,Elective
+BSDS,4,CS472,Natural Language Processing,3,Elective
+BSDS,4,CS475,Computer Vision,3,Elective
+BSDS,4,CS490,Advanced Topics In Computing,3,Elective
+BSDS,4,EE433,Digital Image Processing,4,Elective
+BSDS,4,SE320,Formal Methods,3,Elective
+BSDS,4,SE315,Cloud Computing,3,Elective
+BSDS,4,CS404,Big Data Analytics,3,Elective
+BSDS,4,CS405,Deep Learning,4,Elective
+BSDS,4,CS416,Natural Language Processing,3,Elective
+BSDS,4,CS419,Deep Learning,3,Elective
+BSDS,4,CS417,Artificial Neural Networks,3,Elective
+BSDS,4,CS418,Privacy Preservation,3,Elective
+BSDS,4,CS2XX-D15,Machine Learning,3,Elective
+BSDS,4,CS3XX-D19,Artificial Neural Networks and Deep Learning,3,Elective
+BSDS,4,CS3XX-D20,Business Process Analysis,3,Elective
+BSDS,4,CS3XX-D21,Theory of Automata,3,Elective
+BSDS,4,CS3XX-D22,HCI & Computer Graphics,3,Elective
+BSDS,4,CS3XX-D23,Platform & Architecture for DS,3,Elective
+BSDS,4,CS3XX-D24,Text Mining,3,Elective
+BSDS,4,CS3XX-D25,Topics in Data Science,3,Elective
+BSDS,4,CS3XX-D26,Speech Processing,3,Elective
+BSDS,4,CS3XX-D27,Data Mining,3,Elective
+BSDS,4,CS2XX-D28,Web Engineering,3,Elective
+BSDS,4,CS3XX-D29,Virtual & Augmented Reality,3,Elective
+BSDS,4,CS3XX-D30,Computer Graphics,3,Elective
+BSDS,4,CS3XX-D31,Digital Image Processing,3,Elective
+BSDS,4,CS4XX-D32,Speech & Image Processing,3,Elective
+BSDS,5,MGT164,Introduction To Management,2,Core
+BSDS,5,CS333,Operating Systems,3,Core
+BSDS,5,DS311,Data Mining,3,Core
+BSDS,5,CS366,Data Visualization,3,Core
+BSDS,5,CS321,Advanced Database Systems,3,Elective
+BSDS,5,CS344,Web Engineering,4,Elective
+BSDS,5,CS352,Theory of Automata and Formal Languages,3,Elective
+BSDS,5,CS470,Machine Learning,3,Elective
+BSDS,5,CS471,Machine Learning,4,Elective
+BSDS,5,CS472,Natural Language Processing,3,Elective
+BSDS,5,CS475,Computer Vision,3,Elective
+BSDS,5,CS490,Advanced Topics In Computing,3,Elective
+BSDS,5,EE433,Digital Image Processing,4,Elective
+BSDS,5,SE320,Formal Methods,3,Elective
+BSDS,5,SE315,Cloud Computing,3,Elective
+BSDS,5,CS404,Big Data Analytics,3,Elective
+BSDS,5,CS405,Deep Learning,4,Elective
+BSDS,5,CS416,Natural Language Processing,3,Elective
+BSDS,5,CS419,Deep Learning,3,Elective
+BSDS,5,CS417,Artificial Neural Networks,3,Elective
+BSDS,5,CS418,Privacy Preservation,3,Elective
+BSDS,5,CS2XX-D15,Machine Learning,3,Elective
+BSDS,5,CS3XX-D19,Artificial Neural Networks and Deep Learning,3,Elective
+BSDS,5,CS3XX-D20,Business Process Analysis,3,Elective
+BSDS,5,CS3XX-D21,Theory of Automata,3,Elective
+BSDS,5,CS3XX-D22,HCI & Computer Graphics,3,Elective
+BSDS,5,CS3XX-D23,Platform & Architecture for DS,3,Elective
+BSDS,5,CS3XX-D24,Text Mining,3,Elective
+BSDS,5,CS3XX-D25,Topics in Data Science,3,Elective
+BSDS,5,CS3XX-D26,Speech Processing,3,Elective
+BSDS,5,CS3XX-D27,Data Mining,3,Elective
+BSDS,5,CS2XX-D28,Web Engineering,3,Elective
+BSDS,5,CS3XX-D29,Virtual & Augmented Reality,3,Elective
+BSDS,5,CS3XX-D30,Computer Graphics,3,Elective
+BSDS,5,CS3XX-D31,Digital Image Processing,3,Elective
+BSDS,5,CS4XX-D32,Speech & Image Processing,3,Elective
+BSDS,6,HU127,Ideology and Constitution of Pakistan,2,Core
+BSDS,6,CS347,Parallel and Distributed Computing,3,Core
+BSDS,6,DS312,Data Warehousing and Business Intelligence,3,Core
+BSDS,6,CS321,Advanced Database Systems,3,Elective
+BSDS,6,CS344,Web Engineering,4,Elective
+BSDS,6,CS352,Theory of Automata and Formal Languages,3,Elective
+BSDS,6,CS470,Machine Learning,3,Elective
+BSDS,6,CS471,Machine Learning,4,Elective
+BSDS,6,CS472,Natural Language Processing,3,Elective
+BSDS,6,CS475,Computer Vision,3,Elective
+BSDS,6,CS490,Advanced Topics In Computing,3,Elective
+BSDS,6,EE433,Digital Image Processing,4,Elective
+BSDS,6,SE320,Formal Methods,3,Elective
+BSDS,6,SE315,Cloud Computing,3,Elective
+BSDS,6,CS404,Big Data Analytics,3,Elective
+BSDS,6,CS405,Deep Learning,4,Elective
+BSDS,6,CS416,Natural Language Processing,3,Elective
+BSDS,6,CS419,Deep Learning,3,Elective
+BSDS,6,CS417,Artificial Neural Networks,3,Elective
+BSDS,6,CS418,Privacy Preservation,3,Elective
+BSDS,6,CS2XX-D15,Machine Learning,3,Elective
+BSDS,6,CS3XX-D19,Artificial Neural Networks and Deep Learning,3,Elective
+BSDS,6,CS3XX-D20,Business Process Analysis,3,Elective
+BSDS,6,CS3XX-D21,Theory of Automata,3,Elective
+BSDS,6,CS3XX-D22,HCI & Computer Graphics,3,Elective
+BSDS,6,CS3XX-D23,Platform & Architecture for DS,3,Elective
+BSDS,6,CS3XX-D24,Text Mining,3,Elective
+BSDS,6,CS3XX-D25,Topics in Data Science,3,Elective
+BSDS,6,CS3XX-D26,Speech Processing,3,Elective
+BSDS,6,CS3XX-D27,Data Mining,3,Elective
+BSDS,6,CS2XX-D28,Web Engineering,3,Elective
+BSDS,6,CS3XX-D29,Virtual & Augmented Reality,3,Elective
+BSDS,6,CS3XX-D30,Computer Graphics,3,Elective
+BSDS,6,CS3XX-D31,Digital Image Processing,3,Elective
+BSDS,6,CS4XX-D32,Speech & Image Processing,3,Elective
+BSDS,7,CS251,Design & Analysis of Algorithms,3,Core
+BSDS,7,MGT271,Entrepreneurship,2,Core
+BSDS,7,DS498,Final Year Project-1,2,Core
+BSDS,7,HU107,Pakistan Studies,2,Core
+BSDS,7,HU212,Technical & Business Writing,3,Core
+BSDS,7,CS321,Advanced Database Systems,3,Elective
+BSDS,7,CS344,Web Engineering,4,Elective
+BSDS,7,CS352,Theory of Automata and Formal Languages,3,Elective
+BSDS,7,CS470,Machine Learning,3,Elective
+BSDS,7,CS471,Machine Learning,4,Elective
+BSDS,7,CS472,Natural Language Processing,3,Elective
+BSDS,7,CS475,Computer Vision,3,Elective
+BSDS,7,CS490,Advanced Topics In Computing,3,Elective
+BSDS,7,EE433,Digital Image Processing,4,Elective
+BSDS,7,SE320,Formal Methods,3,Elective
+BSDS,7,SE315,Cloud Computing,3,Elective
+BSDS,7,CS404,Big Data Analytics,3,Elective
+BSDS,7,CS405,Deep Learning,4,Elective
+BSDS,7,CS416,Natural Language Processing,3,Elective
+BSDS,7,CS419,Deep Learning,3,Elective
+BSDS,7,CS417,Artificial Neural Networks,3,Elective
+BSDS,7,CS418,Privacy Preservation,3,Elective
+BSDS,7,CS2XX-D15,Machine Learning,3,Elective
+BSDS,7,CS3XX-D19,Artificial Neural Networks and Deep Learning,3,Elective
+BSDS,7,CS3XX-D20,Business Process Analysis,3,Elective
+BSDS,7,CS3XX-D21,Theory of Automata,3,Elective
+BSDS,7,CS3XX-D22,HCI & Computer Graphics,3,Elective
+BSDS,7,CS3XX-D23,Platform & Architecture for DS,3,Elective
+BSDS,7,CS3XX-D24,Text Mining,3,Elective
+BSDS,7,CS3XX-D25,Topics in Data Science,3,Elective
+BSDS,7,CS3XX-D26,Speech Processing,3,Elective
+BSDS,7,CS3XX-D27,Data Mining,3,Elective
+BSDS,7,CS2XX-D28,Web Engineering,3,Elective
+BSDS,7,CS3XX-D29,Virtual & Augmented Reality,3,Elective
+BSDS,7,CS3XX-D30,Computer Graphics,3,Elective
+BSDS,7,CS3XX-D31,Digital Image Processing,3,Elective
+BSDS,7,CS4XX-D32,Speech & Image Processing,3,Elective
+BSDS,8,CCE401,Civic and Community Engagement,2,Core
+BSDS,8,HU102,Psychology,3,Core
+BSDS,8,HU223,Professional Ethics,3,Core
+BSDS,8,DS499,Final Year Project-II,4,Core
+BSDS,8,SE200,Software Engineering,3,Core
+BSAI,1,CS110,Fundamentals of Computer Programming,4,Core
+BSAI,1,MATH101,Calculus & Analytical Geometry,3,Core
+BSAI,1,MATH161,Discrete Mathematics,3,Core
+BSAI,1,HU114,Functional English,3,Core
+BSAI,1,CS108,Application of Information & Communication Technologies,3,Core
+BSAI,1,HU131,Understanding of Quran-I,1,Core
+BSAI,2,CS220,Database Systems,4,Core
+BSAI,2,MATH222,Linear Algebra,3,Core
+BSAI,2,MATH234,Multivariable Calculus,3,Core
+BSAI,2,CS212,Object Oriented Programming (OOP),4,Core
+BSAI,2,EE223,Digital Logic Design,3,Core
+BSAI,2,HU132,Understanding of Quran-II,1,Core
+BSAI,3,MATH361,Probability & Statistics,3,Core
+BSAI,3,CS353,Information Security,3,Core
+BSAI,3,HU101,Islamic Studies,2,Core
+BSAI,3,CS272,Artificial Intelligence,3,Core
+BSAI,3,EE347,Computer Networks,3,Core
+BSAI,3,CS250,Data Structures & Algorithms,4,Core
+BSAI,4,PHY102,Applied Physics,3,Core
+BSAI,4,ENGL104,Expository Writing,3,Core
+BSAI,4,CS234,Computer Organization and Assembly Language,3,Core
+BSAI,4,CS245,Machine Learning,3,Core
+BSAI,4,DS201,Programming for AI,3,Core
+BSAI,4,CS321,Advanced Database Systems,3,Elective
+BSAI,4,CS352,Theory of Automata and Formal Languages,3,Elective
+BSAI,4,CS361,Computer Graphics,4,Elective
+BSAI,4,CS470,Machine Learning,3,Elective
+BSAI,4,CS471,Machine Learning,4,Elective
+BSAI,4,CS472,Natural Language Processing,3,Elective
+BSAI,4,CS475,Computer Vision,3,Elective
+BSAI,4,CS476,Speech And Image Processing,4,Elective
+BSAI,4,CS490,Advanced Topics In Computing,3,Elective
+BSAI,4,SE320,Formal Methods,3,Elective
+BSAI,4,SE315,Cloud Computing,3,Elective
+BSAI,4,CS404,Big Data Analytics,3,Elective
+BSAI,4,CS337,HCI & Computer Graphics,3,Elective
+BSAI,4,CS416,Natural Language Processing,3,Elective
+BSAI,4,CS419,Deep Learning,3,Elective
+BSAI,4,CS417,Artificial Neural Networks,3,Elective
+BSAI,4,CS418,Privacy Preservation,3,Elective
+BSAI,4,CSXXX-A19,Reinforcement Learning,3,Elective
+BSAI,4,CS3XX-A20,Advanced Statistics,4,Elective
+BSAI,4,CS3XX-A21,Theory of Automata,3,Elective
+BSAI,4,CS3XX-A22,Speech Processing,3,Elective
+BSAI,4,CS3XX-A23,Fuzzy Systems,3,Elective
+BSAI,4,CS3XX-A24,Swarm Intelligence,3,Elective
+BSAI,4,CS3XX-A25,Agent Based Modeling,3,Elective
+BSAI,4,CS3XX-A26,Knowledge Based Systems,3,Elective
+BSAI,4,CS3XX-A27,Data Mining,3,Elective
+BSAI,4,CS3XX-A28,Virtual and Augmented Reality,3,Elective
+BSAI,5,MGT164,Introduction To Management,2,Core
+BSAI,5,CS333,Operating Systems,3,Core
+BSAI,5,CS348,Knowledge Representation & Reasoning,3,Core
+BSAI,5,DS313,Artificial Neural Networks & Deep Learning,3,Core
+BSAI,5,CS321,Advanced Database Systems,3,Elective
+BSAI,5,CS352,Theory of Automata and Formal Languages,3,Elective
+BSAI,5,CS361,Computer Graphics,4,Elective
+BSAI,5,CS470,Machine Learning,3,Elective
+BSAI,5,CS471,Machine Learning,4,Elective
+BSAI,5,CS472,Natural Language Processing,3,Elective
+BSAI,5,CS475,Computer Vision,3,Elective
+BSAI,5,CS476,Speech And Image Processing,4,Elective
+BSAI,5,CS490,Advanced Topics In Computing,3,Elective
+BSAI,5,SE320,Formal Methods,3,Elective
+BSAI,5,SE315,Cloud Computing,3,Elective
+BSAI,5,CS404,Big Data Analytics,3,Elective
+BSAI,5,CS337,HCI & Computer Graphics,3,Elective
+BSAI,5,CS416,Natural Language Processing,3,Elective
+BSAI,5,CS419,Deep Learning,3,Elective
+BSAI,5,CS417,Artificial Neural Networks,3,Elective
+BSAI,5,CS418,Privacy Preservation,3,Elective
+BSAI,5,CSXXX-A19,Reinforcement Learning,3,Elective
+BSAI,5,CS3XX-A20,Advanced Statistics,4,Elective
+BSAI,5,CS3XX-A21,Theory of Automata,3,Elective
+BSAI,5,CS3XX-A22,Speech Processing,3,Elective
+BSAI,5,CS3XX-A23,Fuzzy Systems,3,Elective
+BSAI,5,CS3XX-A24,Swarm Intelligence,3,Elective
+BSAI,5,CS3XX-A25,Agent Based Modeling,3,Elective
+BSAI,5,CS3XX-A26,Knowledge Based Systems,3,Elective
+BSAI,5,CS3XX-A27,Data Mining,3,Elective
+BSAI,5,CS3XX-A28,Virtual and Augmented Reality,3,Elective
+BSAI,6,CS474,Computer Vision,3,Core
+BSAI,6,SE200,Software Engineering,3,Core
+BSAI,6,CS347,Parallel and Distributed Computing,3,Core
+BSAI,6,CS321,Advanced Database Systems,3,Elective
+BSAI,6,CS352,Theory of Automata and Formal Languages,3,Elective
+BSAI,6,CS361,Computer Graphics,4,Elective
+BSAI,6,CS470,Machine Learning,3,Elective
+BSAI,6,CS471,Machine Learning,4,Elective
+BSAI,6,CS472,Natural Language Processing,3,Elective
+BSAI,6,CS475,Computer Vision,3,Elective
+BSAI,6,CS476,Speech And Image Processing,4,Elective
+BSAI,6,CS490,Advanced Topics In Computing,3,Elective
+BSAI,6,SE320,Formal Methods,3,Elective
+BSAI,6,SE315,Cloud Computing,3,Elective
+BSAI,6,CS404,Big Data Analytics,3,Elective
+BSAI,6,CS337,HCI & Computer Graphics,3,Elective
+BSAI,6,CS416,Natural Language Processing,3,Elective
+BSAI,6,CS419,Deep Learning,3,Elective
+BSAI,6,CS417,Artificial Neural Networks,3,Elective
+BSAI,6,CS418,Privacy Preservation,3,Elective
+BSAI,6,CSXXX-A19,Reinforcement Learning,3,Elective
+BSAI,6,CS3XX-A20,Advanced Statistics,4,Elective
+BSAI,6,CS3XX-A21,Theory of Automata,3,Elective
+BSAI,6,CS3XX-A22,Speech Processing,3,Elective
+BSAI,6,CS3XX-A23,Fuzzy Systems,3,Elective
+BSAI,6,CS3XX-A24,Swarm Intelligence,3,Elective
+BSAI,6,CS3XX-A25,Agent Based Modeling,3,Elective
+BSAI,6,CS3XX-A26,Knowledge Based Systems,3,Elective
+BSAI,6,CS3XX-A27,Data Mining,3,Elective
+BSAI,6,CS3XX-A28,Virtual and Augmented Reality,3,Elective
+BSAI,7,CS251,Design & Analysis of Algorithms,3,Core
+BSAI,7,MGT271,Entrepreneurship,2,Core
+BSAI,7,DS498,Final Year Project-1,2,Core
+BSAI,7,HU107,Pakistan Studies,2,Core
+BSAI,7,HU212,Technical & Business Writing,3,Core
+BSAI,7,CS321,Advanced Database Systems,3,Elective
+BSAI,7,CS352,Theory of Automata and Formal Languages,3,Elective
+BSAI,7,CS361,Computer Graphics,4,Elective
+BSAI,7,CS470,Machine Learning,3,Elective
+BSAI,7,CS471,Machine Learning,4,Elective
+BSAI,7,CS472,Natural Language Processing,3,Elective
+BSAI,7,CS475,Computer Vision,3,Elective
+BSAI,7,CS476,Speech And Image Processing,4,Elective
+BSAI,7,CS490,Advanced Topics In Computing,3,Elective
+BSAI,7,SE320,Formal Methods,3,Elective
+BSAI,7,SE315,Cloud Computing,3,Elective
+BSAI,7,CS404,Big Data Analytics,3,Elective
+BSAI,7,CS337,HCI & Computer Graphics,3,Elective
+BSAI,7,CS416,Natural Language Processing,3,Elective
+BSAI,7,CS419,Deep Learning,3,Elective
+BSAI,7,CS417,Artificial Neural Networks,3,Elective
+BSAI,7,CS418,Privacy Preservation,3,Elective
+BSAI,7,CSXXX-A19,Reinforcement Learning,3,Elective
+BSAI,7,CS3XX-A20,Advanced Statistics,4,Elective
+BSAI,7,CS3XX-A21,Theory of Automata,3,Elective
+BSAI,7,CS3XX-A22,Speech Processing,3,Elective
+BSAI,7,CS3XX-A23,Fuzzy Systems,3,Elective
+BSAI,7,CS3XX-A24,Swarm Intelligence,3,Elective
+BSAI,7,CS3XX-A25,Agent Based Modeling,3,Elective
+BSAI,7,CS3XX-A26,Knowledge Based Systems,3,Elective
+BSAI,7,CS3XX-A27,Data Mining,3,Elective
+BSAI,7,CS3XX-A28,Virtual and Augmented Reality,3,Elective
+BSAI,8,CCE401,Civic and Community Engagement,2,Core
+BSAI,8,HU102,Psychology,3,Core
+BSAI,8,HU127,Ideology and Constitution of Pakistan,2,Core
+BSAI,8,HU223,Professional Ethics,3,Core
+BSAI,8,DS499,Final Year Project-II,4,Core
+BSCS,1,CS110,Fundamentals of Computer Programming,4,Core
+BSCS,1,MATH101,Calculus & Analytical Geometry,3,Core
+BSCS,1,MATH161,Discrete Mathematics,3,Core
+BSCS,1,HU114,Functional English,3,Core
+BSCS,1,CS108,Application of Information & Communication Technologies,3,Core
+BSCS,1,HU131,Understanding of Quran-I,1,Core
+BSCS,2,CS220,Database Systems,4,Core
+BSCS,2,MATH222,Linear Algebra,3,Core
+BSCS,2,MATH234,Multivariable Calculus,3,Core
+BSCS,2,CS212,Object Oriented Programming (OOP),4,Core
+BSCS,2,EE223,Digital Logic Design,3,Core
+BSCS,2,HU132,Understanding of Quran-II,1,Core
+BSCS,3,MATH361,Probability & Statistics,3,Core
+BSCS,3,CS353,Information Security,3,Core
+BSCS,3,HU101,Islamic Studies,2,Core
+BSCS,3,CS272,Artificial Intelligence,3,Core
+BSCS,3,EE347,Computer Networks,3,Core
+BSCS,3,CS250,Data Structures & Algorithms,4,Core
+BSCS,4,CS352,Theory of Automata and Formal Languages,3,Core
+BSCS,4,PHY102,Applied Physics,3,Core
+BSCS,4,ENGL104,Expository Writing,3,Core
+BSCS,4,CS236,Advanced Database Management Systems,3,Core
+BSCS,4,CS234,Computer Organization and Assembly Language,3,Core
+BSCS,4,CS321,Advanced Database Systems,3,Elective
+BSCS,4,CS322,RDBMS Using Oracle,3,Elective
+BSCS,4,CS340,Web Technologies-I,3,Elective
+BSCS,4,CS424,Information Retrieval,3,Elective
+BSCS,4,CS425,Management Information Systems,3,Elective
+BSCS,4,CS441,Web Technologies-II,4,Elective
+BSCS,4,CS443,E-Commerce And Solutions,3,Elective
+BSCS,4,CS423,Data Warehousing and Data Mining,4,Elective
+BSCS,4,BIO215,Bioinformatics,3,Elective
+BSCS,4,BIO317,Computational Biology,3,Elective
+BSCS,4,CS471,Machine Learning,4,Elective
+BSCS,4,CS472,Natural Language Processing,3,Elective
+BSCS,4,CS474,Computer Vision,3,Elective
+BSCS,4,CS475,Computer Vision,3,Elective
+BSCS,4,CS473,Theory of Intelligent Systems,4,Elective
+BSCS,4,CS361,Computer Graphics,4,Elective
+BSCS,4,CS362,Multimedia Systems And Design,3,Elective
+BSCS,4,CS363,Visualization,3,Elective
+BSCS,4,CS364,Game Programming,3,Elective
+BSCS,4,EE433,Digital Image Processing,4,Elective
+BSCS,4,CS332,Distributed Computing,4,Elective
+BSCS,4,CS334,Open Source Systems,4,Elective
+BSCS,4,CS342,Mobile Computing,3,Elective
+BSCS,4,CS433,Applied Parallel Computing,3,Elective
+BSCS,4,CS331,System Programming,3,Elective
+BSCS,4,CS344,Web Engineering,4,Elective
+BSCS,4,SE210,Software Design and Architecture,4,Elective
+BSCS,4,SE301,Object Oriented Software Engineering,3,Elective
+BSCS,4,SE311,Software Requirements Engineering,3,Elective
+BSCS,4,SE313,Design Patterns,3,Elective
+BSCS,4,SE320,Formal Methods,3,Elective
+BSCS,4,SE321,Software Quality Engineering,3,Elective
+BSCS,4,SE422,Software Testing,3,Elective
+BSCS,4,SE423,Software Metrics,3,Elective
+BSCS,4,SE430,Software Project Management,3,Elective
+BSCS,4,SE431,Software Engineering Economics,3,Elective
+BSCS,4,SE440,Business Process Automation,3,Elective
+BSCS,4,CS380,Introduction To Computer Security,3,Elective
+BSCS,4,CS381,Network Security,4,Elective
+BSCS,4,CS481,Computer Forensics,4,Elective
+BSCS,4,CS482,System Incident Handling,3,Elective
+BSCS,4,EE322,Wireless Networks,3,Elective
+BSCS,4,CS213,Advanced Programming,4,Elective
+BSCS,4,CS414,Advanced Java With Emphasis On Internet Applications,4,Elective
+BSCS,4,CS453,Programming Languages,3,Elective
+BSCS,4,CS490,Advanced Topics In Computing,3,Elective
+BSCS,4,EE330,Digital Signal Processing,4,Elective
+BSCS,4,EE350,Data Communication,3,Elective
+BSCS,4,EE430,Telecommunication Systems,3,Elective
+BSCS,4,EE232,Signals And Systems,3,Elective
+BSCS,5,MGT164,Introduction To Management,2,Core
+BSCS,5,CS339,Computer Architecture,3,Core
+BSCS,5,CS333,Operating Systems,3,Core
+BSCS,5,CS337,HCI & Computer Graphics,3,Core
+BSCS,5,CS321,Advanced Database Systems,3,Elective
+BSCS,5,CS322,RDBMS Using Oracle,3,Elective
+BSCS,5,CS340,Web Technologies-I,3,Elective
+BSCS,5,CS424,Information Retrieval,3,Elective
+BSCS,5,CS425,Management Information Systems,3,Elective
+BSCS,5,CS441,Web Technologies-II,4,Elective
+BSCS,5,CS443,E-Commerce And Solutions,3,Elective
+BSCS,5,CS423,Data Warehousing and Data Mining,4,Elective
+BSCS,5,BIO215,Bioinformatics,3,Elective
+BSCS,5,BIO317,Computational Biology,3,Elective
+BSCS,5,CS471,Machine Learning,4,Elective
+BSCS,5,CS472,Natural Language Processing,3,Elective
+BSCS,5,CS474,Computer Vision,3,Elective
+BSCS,5,CS475,Computer Vision,3,Elective
+BSCS,5,CS473,Theory of Intelligent Systems,4,Elective
+BSCS,5,CS361,Computer Graphics,4,Elective
+BSCS,5,CS362,Multimedia Systems And Design,3,Elective
+BSCS,5,CS363,Visualization,3,Elective
+BSCS,5,CS364,Game Programming,3,Elective
+BSCS,5,EE433,Digital Image Processing,4,Elective
+BSCS,5,CS332,Distributed Computing,4,Elective
+BSCS,5,CS334,Open Source Systems,4,Elective
+BSCS,5,CS342,Mobile Computing,3,Elective
+BSCS,5,CS433,Applied Parallel Computing,3,Elective
+BSCS,5,CS331,System Programming,3,Elective
+BSCS,5,CS344,Web Engineering,4,Elective
+BSCS,5,SE210,Software Design and Architecture,4,Elective
+BSCS,5,SE301,Object Oriented Software Engineering,3,Elective
+BSCS,5,SE311,Software Requirements Engineering,3,Elective
+BSCS,5,SE313,Design Patterns,3,Elective
+BSCS,5,SE320,Formal Methods,3,Elective
+BSCS,5,SE321,Software Quality Engineering,3,Elective
+BSCS,5,SE422,Software Testing,3,Elective
+BSCS,5,SE423,Software Metrics,3,Elective
+BSCS,5,SE430,Software Project Management,3,Elective
+BSCS,5,SE431,Software Engineering Economics,3,Elective
+BSCS,5,SE440,Business Process Automation,3,Elective
+BSCS,5,CS380,Introduction To Computer Security,3,Elective
+BSCS,5,CS381,Network Security,4,Elective
+BSCS,5,CS481,Computer Forensics,4,Elective
+BSCS,5,CS482,System Incident Handling,3,Elective
+BSCS,5,EE322,Wireless Networks,3,Elective
+BSCS,5,CS213,Advanced Programming,4,Elective
+BSCS,5,CS414,Advanced Java With Emphasis On Internet Applications,4,Elective
+BSCS,5,CS453,Programming Languages,3,Elective
+BSCS,5,CS490,Advanced Topics In Computing,3,Elective
+BSCS,5,EE330,Digital Signal Processing,4,Elective
+BSCS,5,EE350,Data Communication,3,Elective
+BSCS,5,EE430,Telecommunication Systems,3,Elective
+BSCS,5,EE232,Signals And Systems,3,Elective
+BSCS,6,CS325,Compiler Construction,3,Core
+BSCS,6,SE200,Software Engineering,3,Core
+BSCS,6,CS347,Parallel and Distributed Computing,3,Core
+BSCS,6,CS321,Advanced Database Systems,3,Elective
+BSCS,6,CS322,RDBMS Using Oracle,3,Elective
+BSCS,6,CS340,Web Technologies-I,3,Elective
+BSCS,6,CS424,Information Retrieval,3,Elective
+BSCS,6,CS425,Management Information Systems,3,Elective
+BSCS,6,CS441,Web Technologies-II,4,Elective
+BSCS,6,CS443,E-Commerce And Solutions,3,Elective
+BSCS,6,CS423,Data Warehousing and Data Mining,4,Elective
+BSCS,6,BIO215,Bioinformatics,3,Elective
+BSCS,6,BIO317,Computational Biology,3,Elective
+BSCS,6,CS471,Machine Learning,4,Elective
+BSCS,6,CS472,Natural Language Processing,3,Elective
+BSCS,6,CS474,Computer Vision,3,Elective
+BSCS,6,CS475,Computer Vision,3,Elective
+BSCS,6,CS473,Theory of Intelligent Systems,4,Elective
+BSCS,6,CS361,Computer Graphics,4,Elective
+BSCS,6,CS362,Multimedia Systems And Design,3,Elective
+BSCS,6,CS363,Visualization,3,Elective
+BSCS,6,CS364,Game Programming,3,Elective
+BSCS,6,EE433,Digital Image Processing,4,Elective
+BSCS,6,CS332,Distributed Computing,4,Elective
+BSCS,6,CS334,Open Source Systems,4,Elective
+BSCS,6,CS342,Mobile Computing,3,Elective
+BSCS,6,CS433,Applied Parallel Computing,3,Elective
+BSCS,6,CS331,System Programming,3,Elective
+BSCS,6,CS344,Web Engineering,4,Elective
+BSCS,6,SE210,Software Design and Architecture,4,Elective
+BSCS,6,SE301,Object Oriented Software Engineering,3,Elective
+BSCS,6,SE311,Software Requirements Engineering,3,Elective
+BSCS,6,SE313,Design Patterns,3,Elective
+BSCS,6,SE320,Formal Methods,3,Elective
+BSCS,6,SE321,Software Quality Engineering,3,Elective
+BSCS,6,SE422,Software Testing,3,Elective
+BSCS,6,SE423,Software Metrics,3,Elective
+BSCS,6,SE430,Software Project Management,3,Elective
+BSCS,6,SE431,Software Engineering Economics,3,Elective
+BSCS,6,SE440,Business Process Automation,3,Elective
+BSCS,6,CS380,Introduction To Computer Security,3,Elective
+BSCS,6,CS381,Network Security,4,Elective
+BSCS,6,CS481,Computer Forensics,4,Elective
+BSCS,6,CS482,System Incident Handling,3,Elective
+BSCS,6,EE322,Wireless Networks,3,Elective
+BSCS,6,CS213,Advanced Programming,4,Elective
+BSCS,6,CS414,Advanced Java With Emphasis On Internet Applications,4,Elective
+BSCS,6,CS453,Programming Languages,3,Elective
+BSCS,6,CS490,Advanced Topics In Computing,3,Elective
+BSCS,6,EE330,Digital Signal Processing,4,Elective
+BSCS,6,EE350,Data Communication,3,Elective
+BSCS,6,EE430,Telecommunication Systems,3,Elective
+BSCS,6,EE232,Signals And Systems,3,Elective
+BSCS,7,CS251,Design & Analysis of Algorithms,3,Core
+BSCS,7,MGT271,Entrepreneurship,2,Core
+BSCS,7,HU202,Technical & Business Writing,3,Core
+BSCS,7,HU107,Pakistan Studies,2,Core
+BSCS,7,CS498,Final Year Project - I,2,Core
+BSCS,7,CS321,Advanced Database Systems,3,Elective
+BSCS,7,CS322,RDBMS Using Oracle,3,Elective
+BSCS,7,CS340,Web Technologies-I,3,Elective
+BSCS,7,CS424,Information Retrieval,3,Elective
+BSCS,7,CS425,Management Information Systems,3,Elective
+BSCS,7,CS441,Web Technologies-II,4,Elective
+BSCS,7,CS443,E-Commerce And Solutions,3,Elective
+BSCS,7,CS423,Data Warehousing and Data Mining,4,Elective
+BSCS,7,BIO215,Bioinformatics,3,Elective
+BSCS,7,BIO317,Computational Biology,3,Elective
+BSCS,7,CS471,Machine Learning,4,Elective
+BSCS,7,CS472,Natural Language Processing,3,Elective
+BSCS,7,CS474,Computer Vision,3,Elective
+BSCS,7,CS475,Computer Vision,3,Elective
+BSCS,7,CS473,Theory of Intelligent Systems,4,Elective
+BSCS,7,CS361,Computer Graphics,4,Elective
+BSCS,7,CS362,Multimedia Systems And Design,3,Elective
+BSCS,7,CS363,Visualization,3,Elective
+BSCS,7,CS364,Game Programming,3,Elective
+BSCS,7,EE433,Digital Image Processing,4,Elective
+BSCS,7,CS332,Distributed Computing,4,Elective
+BSCS,7,CS334,Open Source Systems,4,Elective
+BSCS,7,CS342,Mobile Computing,3,Elective
+BSCS,7,CS433,Applied Parallel Computing,3,Elective
+BSCS,7,CS331,System Programming,3,Elective
+BSCS,7,CS344,Web Engineering,4,Elective
+BSCS,7,SE210,Software Design and Architecture,4,Elective
+BSCS,7,SE301,Object Oriented Software Engineering,3,Elective
+BSCS,7,SE311,Software Requirements Engineering,3,Elective
+BSCS,7,SE313,Design Patterns,3,Elective
+BSCS,7,SE320,Formal Methods,3,Elective
+BSCS,7,SE321,Software Quality Engineering,3,Elective
+BSCS,7,SE422,Software Testing,3,Elective
+BSCS,7,SE423,Software Metrics,3,Elective
+BSCS,7,SE430,Software Project Management,3,Elective
+BSCS,7,SE431,Software Engineering Economics,3,Elective
+BSCS,7,SE440,Business Process Automation,3,Elective
+BSCS,7,CS380,Introduction To Computer Security,3,Elective
+BSCS,7,CS381,Network Security,4,Elective
+BSCS,7,CS481,Computer Forensics,4,Elective
+BSCS,7,CS482,System Incident Handling,3,Elective
+BSCS,7,EE322,Wireless Networks,3,Elective
+BSCS,7,CS213,Advanced Programming,4,Elective
+BSCS,7,CS414,Advanced Java With Emphasis On Internet Applications,4,Elective
+BSCS,7,CS453,Programming Languages,3,Elective
+BSCS,7,CS490,Advanced Topics In Computing,3,Elective
+BSCS,7,EE330,Digital Signal Processing,4,Elective
+BSCS,7,EE350,Data Communication,3,Elective
+BSCS,7,EE430,Telecommunication Systems,3,Elective
+BSCS,7,EE232,Signals And Systems,3,Elective
+BSCS,8,CCE401,Civic and Community Engagement,2,Core
+BSCS,8,HU102,Psychology,3,Core
+BSCS,8,HU127,Ideology and Constitution of Pakistan,2,Core
+BSCS,8,HU222,Professional Ethics,2,Core
+BSCS,8,CS499,Final Year Project-II,4,Core
+BSCS,8,CS321,Advanced Database Systems,3,Elective
+BSCS,8,CS322,RDBMS Using Oracle,3,Elective
+BSCS,8,CS340,Web Technologies-I,3,Elective
+BSCS,8,CS424,Information Retrieval,3,Elective
+BSCS,8,CS425,Management Information Systems,3,Elective
+BSCS,8,CS441,Web Technologies-II,4,Elective
+BSCS,8,CS443,E-Commerce And Solutions,3,Elective
+BSCS,8,CS423,Data Warehousing and Data Mining,4,Elective
+BSCS,8,BIO215,Bioinformatics,3,Elective
+BSCS,8,BIO317,Computational Biology,3,Elective
+BSCS,8,CS471,Machine Learning,4,Elective
+BSCS,8,CS472,Natural Language Processing,3,Elective
+BSCS,8,CS474,Computer Vision,3,Elective
+BSCS,8,CS475,Computer Vision,3,Elective
+BSCS,8,CS473,Theory of Intelligent Systems,4,Elective
+BSCS,8,CS361,Computer Graphics,4,Elective
+BSCS,8,CS362,Multimedia Systems And Design,3,Elective
+BSCS,8,CS363,Visualization,3,Elective
+BSCS,8,CS364,Game Programming,3,Elective
+BSCS,8,EE433,Digital Image Processing,4,Elective
+BSCS,8,CS332,Distributed Computing,4,Elective
+BSCS,8,CS334,Open Source Systems,4,Elective
+BSCS,8,CS342,Mobile Computing,3,Elective
+BSCS,8,CS433,Applied Parallel Computing,3,Elective
+BSCS,8,CS331,System Programming,3,Elective
+BSCS,8,CS344,Web Engineering,4,Elective
+BSCS,8,SE210,Software Design and Architecture,4,Elective
+BSCS,8,SE301,Object Oriented Software Engineering,3,Elective
+BSCS,8,SE311,Software Requirements Engineering,3,Elective
+BSCS,8,SE313,Design Patterns,3,Elective
+BSCS,8,SE320,Formal Methods,3,Elective
+BSCS,8,SE321,Software Quality Engineering,3,Elective
+BSCS,8,SE422,Software Testing,3,Elective
+BSCS,8,SE423,Software Metrics,3,Elective
+BSCS,8,SE430,Software Project Management,3,Elective
+BSCS,8,SE431,Software Engineering Economics,3,Elective
+BSCS,8,SE440,Business Process Automation,3,Elective
+BSCS,8,CS380,Introduction To Computer Security,3,Elective
+BSCS,8,CS381,Network Security,4,Elective
+BSCS,8,CS481,Computer Forensics,4,Elective
+BSCS,8,CS482,System Incident Handling,3,Elective
+BSCS,8,EE322,Wireless Networks,3,Elective
+BSCS,8,CS213,Advanced Programming,4,Elective
+BSCS,8,CS414,Advanced Java With Emphasis On Internet Applications,4,Elective
+BSCS,8,CS453,Programming Languages,3,Elective
+BSCS,8,CS490,Advanced Topics In Computing,3,Elective
+BSCS,8,EE330,Digital Signal Processing,4,Elective
+BSCS,8,EE350,Data Communication,3,Elective
+BSCS,8,EE430,Telecommunication Systems,3,Elective
+BSCS,8,EE232,Signals And Systems,3,Elective
+BEE,1,MATH101,Calculus & Analytical Geometry,3,Core
+BEE,1,ME109,Engineering Drawing,2,Core
+BEE,1,HU114,Functional English,3,Core
+BEE,1,PHY102,Applied Physics,3,Core
+BEE,1,EE111,Linear Circuit Analysis,4,Core
+BEE,1,CS117,Applications of ICT,3,Core
+BEE,1,HU131,Understanding of Quran-I,1,Core
+BEE,2,MATH108,Differential Equations,3,Core
+BEE,2,HU101,Islamic Studies,2,Core
+BEE,2,HU127,Ideology and Constitution of Pakistan,2,Core
+BEE,2,ME105,Workshop Practice,1,Core
+BEE,2,EE211,Electrical Network Analysis,4,Core
+BEE,2,CS107,Computer Programming,4,Core
+BEE,2,HU132,Understanding of Quran-II,1,Core
+BEE,3,CS250,Data Structures & Algorithms,4,Core
+BEE,3,EE215,Electronic Devices And Circuits,4,Core
+BEE,3,EE221,Digital Logic Design,4,Core
+BEE,3,MATH234,Multivariable Calculus,3,Core
+BEE,3,XXXXX-MDEE,MDEE,3,Elective
+BEE,4,EE241,Electromagnetic Field Theory,3,Core
+BEE,4,MATH222,Linear Algebra,3,Core
+BEE,4,EE222,Microprocessor Systems,4,Core
+BEE,4,EE313,Electronic Circuit Design,4,Core
+BEE,4,ENGL101,Expository Writing,3,Core
+BEE,4,HU107,Pakistan Studies,2,Core
+BEE,5,EE232,Signals And Systems,4,Core
+BEE,5,EE260,Electrical Machines,4,Core
+BEE,5,EE344,Wave Propagation and Antennas,4,Core
+BEE,5,OHS101,Occupational Health and Safety,1,Core
+BEE,5,EE326,Probability & Statistics for Engineers,3,Core
+BEE,6,CCE401,Civic and Community Engagement,2,Core
+BEE,6,EE351,Communication Systems,4,Core
+BEE,6,EE371,Linear Control Systems,4,Core
+BEE,6,CS471,Machine Learning,4,Elective
+BEE,6,CS477,Disaster Recovery And Planning,3,Elective
+BEE,6,MATH232,Complex Variables and Transforms,3,Elective
+BEE,6,EC452,Machine Learning,3,Elective
+BEE,6,EE330,Digital Signal Processing,4,Elective
+BEE,6,EE364,Power Distribution And Utilization,4,Elective
+BEE,6,CS330,Operating Systems,4,Elective
+BEE,6,MATH352,Numerical Methods,3,Elective
+BEE,6,EE383,Instrumentation and Measurements,4,Elective
+BEE,6,CS245,Machine Learning,3,Elective
+BEE,6,CS371,Artificial Intelligence,3,Elective
+BEE,6,ME294,Thermodynamics,3,Elective
+BEE,6,XXXXX-F13,Cyber Security,3,Elective
+BEE,6,EE333,Digital Image Processing,3,Elective
+BEE,6,EE342,Microwave Engineering,4,Elective
+BEE,6,EE365,Renewable Energy Systems,3,Elective
+BEE,6,EE368,Power Electronics,4,Elective
+BEE,6,EE369,Power Electronics,3,Elective
+BEE,6,EE412,VLSI Circuit Design,3,Elective
+BEE,6,EE461,Power System Analysis And Design,3,Elective
+BEE,6,EE313,Electronic Circuit Design,4,Elective
+BEE,6,EE321,Computer Architecture and Organization,4,Elective
+BEE,6,EE421,Digital System Design,4,Elective
+BEE,6,EE423,Embedded System Design,4,Elective
+BEE,6,EE464,Power Systems Protection,3,Elective
+BEE,6,EE363,Power Transmission,3,Elective
+BEE,7,OTM455,Engineering Project Management,2,Core
+BEE,7,EE498,Final Year Project-1,2,Core
+BEE,7,CS471,Machine Learning,4,Elective
+BEE,7,CS477,Disaster Recovery And Planning,3,Elective
+BEE,7,MATH232,Complex Variables and Transforms,3,Elective
+BEE,7,EC452,Machine Learning,3,Elective
+BEE,7,EE330,Digital Signal Processing,4,Elective
+BEE,7,EE364,Power Distribution And Utilization,4,Elective
+BEE,7,CS330,Operating Systems,4,Elective
+BEE,7,MATH352,Numerical Methods,3,Elective
+BEE,7,EE383,Instrumentation and Measurements,4,Elective
+BEE,7,CS245,Machine Learning,3,Elective
+BEE,7,CS371,Artificial Intelligence,3,Elective
+BEE,7,ME294,Thermodynamics,3,Elective
+BEE,7,XXXXX-F13,Cyber Security,3,Elective
+BEE,7,EE333,Digital Image Processing,3,Elective
+BEE,7,EE342,Microwave Engineering,4,Elective
+BEE,7,EE365,Renewable Energy Systems,3,Elective
+BEE,7,EE368,Power Electronics,4,Elective
+BEE,7,EE369,Power Electronics,3,Elective
+BEE,7,EE412,VLSI Circuit Design,3,Elective
+BEE,7,EE461,Power System Analysis And Design,3,Elective
+BEE,7,EE313,Electronic Circuit Design,4,Elective
+BEE,7,EE321,Computer Architecture and Organization,4,Elective
+BEE,7,EE421,Digital System Design,4,Elective
+BEE,7,EE423,Embedded System Design,4,Elective
+BEE,7,EE464,Power Systems Protection,3,Elective
+BEE,7,EE363,Power Transmission,3,Elective
+BEE,7,ECO130,Engineering Economics,2,Elective
+BEE,7,HRM441,Human Resource Management,2,Elective
+BEE,7,IE341,Engineering Management,2,Elective
+BEE,7,ME428,Engineering Law,2,Elective
+BEE,7,HRM240,Organizational Behavior,2,Elective
+BEE,7,HU431,Sociology for Engineers,2,Elective
+BEE,7,XXXXX-S07,Sociology,2,Elective
+BEE,7,XXXXX-S08,Social Psychology,2,Elective
+BEE,7,XXXXX-S09,Critical Thinking,2,Elective
+BEE,7,XXXXX-S10,Applied Psychology,2,Elective
+BEE,7,XXXXX-S11,Financial Management,2,Elective
+BEE,7,XXXXX-S12,Marketing Management,2,Elective
+BEE,7,XXXXX-S13,Leadership and Personal Grooming,2,Elective
+BEE,8,MGT271,Entrepreneurship,2,Core
+BEE,8,EE499,Final Year Project-II,4,Core
+BEE,8,EE333,Digital Image Processing,3,Elective
+BEE,8,EE342,Microwave Engineering,4,Elective
+BEE,8,EE365,Renewable Energy Systems,3,Elective
+BEE,8,EE368,Power Electronics,4,Elective
+BEE,8,EE369,Power Electronics,3,Elective
+BEE,8,EE412,VLSI Circuit Design,3,Elective
+BEE,8,EE461,Power System Analysis And Design,3,Elective
+BEE,8,EE313,Electronic Circuit Design,4,Elective
+BEE,8,EE321,Computer Architecture and Organization,4,Elective
+BEE,8,EE421,Digital System Design,4,Elective
+BEE,8,EE423,Embedded System Design,4,Elective
+BEE,8,EE464,Power Systems Protection,3,Elective
+BEE,8,EE363,Power Transmission,3,Elective
+BEE,8,XXXXX-H01,Communication & Presentation Skills,2,Elective
+BEE,8,XXXXX-H02,Beginners Spanish,2,Elective
+BEE,8,XXXXX-H03,Elementary Arabic,2,Elective
+BEE,8,XXXXX-H04,Elementary French,2,Elective
+BEE,8,XXXXX-H05,Elementary Chinese,2,Elective
+BEE,8,XXXXX-H06,History,2,Elective
+BEE,8,XXXXX-H07,Philosophy,2,Elective
+BEE,8,XXXXX-H08,Professional Ethics,2,Elective
+BESE,1,CS110,Fundamentals of Computer Programming,4,Core
+BESE,1,HU127,Ideology and Constitution of Pakistan,2,Core
+BESE,1,MATH101,Calculus & Analytical Geometry,3,Core
+BESE,1,MATH161,Discrete Mathematics,3,Core
+BESE,1,PHY102,Applied Physics,3,Core
+BESE,1,CS117,Applications of ICT,3,Core
+BESE,1,HU131,Understanding of Quran-I,1,Core
+BESE,2,HU101,Islamic Studies,2,Core
+BESE,2,EE122,Computer Architecture and Logic Design,4,Core
+BESE,2,MATH121,Linear Algebra & ODEs,3,Core
+BESE,2,HU114,Functional English,3,Core
+BESE,2,CS212,Object Oriented Programming (OOP),4,Core
+BESE,2,HU132,Understanding of Quran-II,1,Core
+BESE,3,CS220,Database Systems,4,Core
+BESE,3,EE353,Computer Networks,4,Core
+BESE,3,MATH352,Numerical Methods,3,Core
+BESE,3,SE200,Software Engineering,3,Core
+BESE,3,CS250,Data Structures & Algorithms,4,Core
+BESE,4,SE211,Software Design and Architecture,3,Core
+BESE,4,MATH361,Probability & Statistics,3,Core
+BESE,4,CS251,Design & Analysis of Algorithms,3,Core
+BESE,4,MATH232,Complex Variables and Transforms,3,Core
+BESE,4,CS330,Operating Systems,4,Core
+BESE,4,ENGL104,Expository Writing,3,Core
+BESE,5,SE315,Cloud Computing,3,Core
+BESE,5,SE314,Software Construction,3,Core
+BESE,5,BIO215,Bioinformatics,3,Elective
+BESE,5,BIO317,Computational Biology,3,Elective
+BESE,5,CS213,Advanced Programming,4,Elective
+BESE,5,CS260,Human Computer Interaction,3,Elective
+BESE,5,CS271,Computational Logic,3,Elective
+BESE,5,CS321,Advanced Database Systems,3,Elective
+BESE,5,CS322,RDBMS Using Oracle,3,Elective
+BESE,5,CS332,Distributed Computing,4,Elective
+BESE,5,CS334,Open Source Systems,4,Elective
+BESE,5,CS340,Web Technologies-I,3,Elective
+BESE,5,CS342,Mobile Computing,3,Elective
+BESE,5,CS344,Web Engineering,4,Elective
+BESE,5,CS352,Theory of Automata and Formal Languages,3,Elective
+BESE,5,CS361,Computer Graphics,4,Elective
+BESE,5,CS362,Multimedia Systems And Design,3,Elective
+BESE,5,CS363,Visualization,3,Elective
+BESE,5,CS364,Game Programming,3,Elective
+BESE,5,CS370,Artificial Intelligence,4,Elective
+BESE,5,CS380,Introduction To Computer Security,3,Elective
+BESE,5,CS382,Fundamentals Of Cryptography,3,Elective
+BESE,5,CS414,Advanced Java With Emphasis On Internet Applications,4,Elective
+BESE,5,CS424,Information Retrieval,3,Elective
+BESE,5,CS425,Management Information Systems,3,Elective
+BESE,5,CS433,Applied Parallel Computing,3,Elective
+BESE,5,CS441,Web Technologies-II,4,Elective
+BESE,5,CS443,E-Commerce And Solutions,3,Elective
+BESE,5,CS453,Programming Languages,3,Elective
+BESE,5,CS470,Machine Learning,3,Elective
+BESE,5,CS471,Machine Learning,4,Elective
+BESE,5,CS472,Natural Language Processing,3,Elective
+BESE,5,CS474,Computer Vision,3,Elective
+BESE,5,CS475,Computer Vision,3,Elective
+BESE,5,CS476,Speech And Image Processing,4,Elective
+BESE,5,CS481,Computer Forensics,4,Elective
+BESE,5,CS482,System Incident Handling,3,Elective
+BESE,5,CS490,Advanced Topics In Computing,3,Elective
+BESE,5,CS331,System Programming,3,Elective
+BESE,5,EC303,Mobile Application Development for SMEs,3,Elective
+BESE,5,EC312,Digital Image Processing,3,Elective
+BESE,5,EE102,Basic Electrical Engineering,4,Elective
+BESE,5,EE215,Electronic Devices And Circuits,4,Elective
+BESE,5,EE330,Digital Signal Processing,4,Elective
+BESE,5,EE414,Digital Electronics,4,Elective
+BESE,5,EE433,Digital Image Processing,4,Elective
+BESE,5,EE477,Analogue And Digital Communications,4,Elective
+BESE,5,SE301,Object Oriented Software Engineering,3,Elective
+BESE,5,SE313,Design Patterns,3,Elective
+BESE,5,SE422,Software Testing,3,Elective
+BESE,5,SE423,Software Metrics,3,Elective
+BESE,5,SE431,Software Engineering Economics,3,Elective
+BESE,5,SE440,Business Process Automation,3,Elective
+BESE,5,SE490,Advanced Topics In Software Engineering,3,Elective
+BESE,5,SE403,Agent Based Software Engineering,3,Elective
+BESE,5,CEM300,Procurement Management,3,Elective
+BESE,5,EE423,Embedded System Design,4,Elective
+BESE,5,CS423,Data Warehousing and Data Mining,4,Elective
+BESE,5,IS241,Network Security Engineering,4,Elective
+BESE,5,IS382,Security Engineering Management,3,Elective
+BESE,5,IS379,Digital Information Forensics,3,Elective
+BESE,5,CS404,Big Data Analytics,3,Elective
+BESE,5,CS405,Deep Learning,4,Elective
+BESE,5,CS245,Machine Learning,3,Elective
+BESE,5,CS347,Parallel and Distributed Computing,3,Elective
+BESE,5,CS416,Natural Language Processing,3,Elective
+BESE,5,CS419,Deep Learning,3,Elective
+BESE,5,CS381,Network Security,3,Elective
+BESE,5,CS473,Theory of Intelligent Systems,3,Elective
+BESE,5,EE232,Signals And Systems,3,Elective
+BESE,5,CS416-LLM,Large Language Models,4,Elective
+BESE,5,SE410,System Modeling and Simulation,3,Elective
+BESE,5,CS415,Mobile Application Development,4,Elective
+BESE,5,SEXXX-E70,Financial Technologies,3,Elective
+BESE,5,CSXXX-E73,Computer Graphics,3,Elective
+BESE,5,CSXXX-E74,Visual Programming,3,Elective
+BESE,5,CSXXX-E75,Real Time Systems,3,Elective
+BESE,5,CSXXX-E76,Data Encryption and Security,3,Elective
+BESE,5,CSXXX-E77,Network Security,3,Elective
+BESE,5,CSXXX-E78,Virtual and Augmented Reality,3,Elective
+BESE,5,CSXXX-E79,Reinforcement Learning,3,Elective
+BESE,5,CSXXX-E81,Large Language Models,3,Elective
+BESE,5,CSXXX-E82,Computer Forensics,3,Elective
+BESE,5,SEXXX-E83,Micro-services design and development,3,Elective
+BESE,5,CSXXX-E84,Natural Language Processing,4,Elective
+BESE,5,CSXXX-E85,Reinforcement Learning,4,Elective
+BESE,5,CSXXX-E86,Artificial Intelligence,3,Elective
+BESE,5,CSXXX-E87,Web Engineering,3,Elective
+BESE,5,CSXXX-E88,Data Mining,3,Elective
+BESE,5,CSXXX-E89,Advanced Programming,3,Elective
+BESE,5,EE201,Engineering Mechanics,3,Elective
+BESE,5,EE212,Basic Electronics,3,Elective
+BESE,5,EE322,Wireless Networks,3,Elective
+BESE,5,EE350,Data Communication,3,Elective
+BESE,5,EE430,Telecommunication Systems,3,Elective
+BESE,5,MATH133,Engineering Mathematics,3,Elective
+BESE,5,MATH221,Number Theory,3,Elective
+BESE,5,PHY401,Advanced Physics,3,Elective
+BESE,5,PHY434,Quantum Computation,3,Elective
+BESE,5,IS353,Cryptographic Design Engineering,4,Elective
+BESE,5,CS336,Embedded Systems,3,Elective
+BESE,5,CS335,Internet of Things,3,Elective
+BESE,5,ME446,Computer-Aided Engineering,3,Elective
+BESE,5,FIN100,Principles Of Accounting,3,Elective
+BESE,5,FIN204,Financial Management For IT Professional,2,Elective
+BESE,5,MGT164,Introduction To Management,2,Elective
+BESE,5,MGT175,Intellectual Property Rights,3,Elective
+BESE,5,MGT271,Entrepreneurship,2,Elective
+BESE,5,MGT452,New Business Ventures,2,Elective
+BESE,5,MKT102,Principles Of Business And Marketing,2,Elective
+BESE,5,OTM455,Engineering Project Management,2,Elective
+BESE,5,CS309,Computing and Society,3,Elective
+BESE,5,ECO130,Engineering Economics,2,Elective
+BESE,5,HRM241,Organizational Behaviour,3,Elective
+BESE,5,HRM441,Human Resource Management,2,Elective
+BESE,5,HRM442,Human Resource Management,3,Elective
+BESE,5,HU102,Psychology,3,Elective
+BESE,5,HU103,Principles of Sociology,3,Elective
+BESE,5,HU223,Professional Ethics,3,Elective
+BESE,5,HRM240,Organizational Behavior,2,Elective
+BESE,6,SE320,Formal Methods,3,Core
+BESE,6,SE321,Software Quality Engineering,3,Core
+BESE,6,SE430,Software Project Management,3,Core
+BESE,6,CS261,Human Computer Interaction,3,Core
+BESE,6,BIO215,Bioinformatics,3,Elective
+BESE,6,BIO317,Computational Biology,3,Elective
+BESE,6,CS213,Advanced Programming,4,Elective
+BESE,6,CS260,Human Computer Interaction,3,Elective
+BESE,6,CS271,Computational Logic,3,Elective
+BESE,6,CS321,Advanced Database Systems,3,Elective
+BESE,6,CS322,RDBMS Using Oracle,3,Elective
+BESE,6,CS332,Distributed Computing,4,Elective
+BESE,6,CS334,Open Source Systems,4,Elective
+BESE,6,CS340,Web Technologies-I,3,Elective
+BESE,6,CS342,Mobile Computing,3,Elective
+BESE,6,CS344,Web Engineering,4,Elective
+BESE,6,CS352,Theory of Automata and Formal Languages,3,Elective
+BESE,6,CS361,Computer Graphics,4,Elective
+BESE,6,CS362,Multimedia Systems And Design,3,Elective
+BESE,6,CS363,Visualization,3,Elective
+BESE,6,CS364,Game Programming,3,Elective
+BESE,6,CS370,Artificial Intelligence,4,Elective
+BESE,6,CS380,Introduction To Computer Security,3,Elective
+BESE,6,CS382,Fundamentals Of Cryptography,3,Elective
+BESE,6,CS414,Advanced Java With Emphasis On Internet Applications,4,Elective
+BESE,6,CS424,Information Retrieval,3,Elective
+BESE,6,CS425,Management Information Systems,3,Elective
+BESE,6,CS433,Applied Parallel Computing,3,Elective
+BESE,6,CS441,Web Technologies-II,4,Elective
+BESE,6,CS443,E-Commerce And Solutions,3,Elective
+BESE,6,CS453,Programming Languages,3,Elective
+BESE,6,CS470,Machine Learning,3,Elective
+BESE,6,CS471,Machine Learning,4,Elective
+BESE,6,CS472,Natural Language Processing,3,Elective
+BESE,6,CS474,Computer Vision,3,Elective
+BESE,6,CS475,Computer Vision,3,Elective
+BESE,6,CS476,Speech And Image Processing,4,Elective
+BESE,6,CS481,Computer Forensics,4,Elective
+BESE,6,CS482,System Incident Handling,3,Elective
+BESE,6,CS490,Advanced Topics In Computing,3,Elective
+BESE,6,CS331,System Programming,3,Elective
+BESE,6,EC303,Mobile Application Development for SMEs,3,Elective
+BESE,6,EC312,Digital Image Processing,3,Elective
+BESE,6,EE102,Basic Electrical Engineering,4,Elective
+BESE,6,EE215,Electronic Devices And Circuits,4,Elective
+BESE,6,EE330,Digital Signal Processing,4,Elective
+BESE,6,EE414,Digital Electronics,4,Elective
+BESE,6,EE433,Digital Image Processing,4,Elective
+BESE,6,EE477,Analogue And Digital Communications,4,Elective
+BESE,6,SE301,Object Oriented Software Engineering,3,Elective
+BESE,6,SE313,Design Patterns,3,Elective
+BESE,6,SE422,Software Testing,3,Elective
+BESE,6,SE423,Software Metrics,3,Elective
+BESE,6,SE431,Software Engineering Economics,3,Elective
+BESE,6,SE440,Business Process Automation,3,Elective
+BESE,6,SE490,Advanced Topics In Software Engineering,3,Elective
+BESE,6,SE403,Agent Based Software Engineering,3,Elective
+BESE,6,CEM300,Procurement Management,3,Elective
+BESE,6,EE423,Embedded System Design,4,Elective
+BESE,6,CS423,Data Warehousing and Data Mining,4,Elective
+BESE,6,IS241,Network Security Engineering,4,Elective
+BESE,6,IS382,Security Engineering Management,3,Elective
+BESE,6,IS379,Digital Information Forensics,3,Elective
+BESE,6,CS404,Big Data Analytics,3,Elective
+BESE,6,CS405,Deep Learning,4,Elective
+BESE,6,CS245,Machine Learning,3,Elective
+BESE,6,CS347,Parallel and Distributed Computing,3,Elective
+BESE,6,CS416,Natural Language Processing,3,Elective
+BESE,6,CS419,Deep Learning,3,Elective
+BESE,6,CS381,Network Security,3,Elective
+BESE,6,CS473,Theory of Intelligent Systems,3,Elective
+BESE,6,EE232,Signals And Systems,3,Elective
+BESE,6,CS416-LLM,Large Language Models,4,Elective
+BESE,6,SE410,System Modeling and Simulation,3,Elective
+BESE,6,CS415,Mobile Application Development,4,Elective
+BESE,6,SEXXX-E70,Financial Technologies,3,Elective
+BESE,6,CSXXX-E73,Computer Graphics,3,Elective
+BESE,6,CSXXX-E74,Visual Programming,3,Elective
+BESE,6,CSXXX-E75,Real Time Systems,3,Elective
+BESE,6,CSXXX-E76,Data Encryption and Security,3,Elective
+BESE,6,CSXXX-E77,Network Security,3,Elective
+BESE,6,CSXXX-E78,Virtual and Augmented Reality,3,Elective
+BESE,6,CSXXX-E79,Reinforcement Learning,3,Elective
+BESE,6,CSXXX-E81,Large Language Models,3,Elective
+BESE,6,CSXXX-E82,Computer Forensics,3,Elective
+BESE,6,SEXXX-E83,Micro-services design and development,3,Elective
+BESE,6,CSXXX-E84,Natural Language Processing,4,Elective
+BESE,6,CSXXX-E85,Reinforcement Learning,4,Elective
+BESE,6,CSXXX-E86,Artificial Intelligence,3,Elective
+BESE,6,CSXXX-E87,Web Engineering,3,Elective
+BESE,6,CSXXX-E88,Data Mining,3,Elective
+BESE,6,CSXXX-E89,Advanced Programming,3,Elective
+BESE,6,FIN100,Principles Of Accounting,3,Elective
+BESE,6,FIN204,Financial Management For IT Professional,2,Elective
+BESE,6,MGT164,Introduction To Management,2,Elective
+BESE,6,MGT175,Intellectual Property Rights,3,Elective
+BESE,6,MGT271,Entrepreneurship,2,Elective
+BESE,6,MGT452,New Business Ventures,2,Elective
+BESE,6,MKT102,Principles Of Business And Marketing,2,Elective
+BESE,6,OTM455,Engineering Project Management,2,Elective
+BESE,7,CS484,Information Security,3,Core
+BESE,7,SE498,Final Year Design Project-1,2,Core
+BESE,7,BIO215,Bioinformatics,3,Elective
+BESE,7,BIO317,Computational Biology,3,Elective
+BESE,7,CS213,Advanced Programming,4,Elective
+BESE,7,CS260,Human Computer Interaction,3,Elective
+BESE,7,CS271,Computational Logic,3,Elective
+BESE,7,CS321,Advanced Database Systems,3,Elective
+BESE,7,CS322,RDBMS Using Oracle,3,Elective
+BESE,7,CS332,Distributed Computing,4,Elective
+BESE,7,CS334,Open Source Systems,4,Elective
+BESE,7,CS340,Web Technologies-I,3,Elective
+BESE,7,CS342,Mobile Computing,3,Elective
+BESE,7,CS344,Web Engineering,4,Elective
+BESE,7,CS352,Theory of Automata and Formal Languages,3,Elective
+BESE,7,CS361,Computer Graphics,4,Elective
+BESE,7,CS362,Multimedia Systems And Design,3,Elective
+BESE,7,CS363,Visualization,3,Elective
+BESE,7,CS364,Game Programming,3,Elective
+BESE,7,CS370,Artificial Intelligence,4,Elective
+BESE,7,CS380,Introduction To Computer Security,3,Elective
+BESE,7,CS382,Fundamentals Of Cryptography,3,Elective
+BESE,7,CS414,Advanced Java With Emphasis On Internet Applications,4,Elective
+BESE,7,CS424,Information Retrieval,3,Elective
+BESE,7,CS425,Management Information Systems,3,Elective
+BESE,7,CS433,Applied Parallel Computing,3,Elective
+BESE,7,CS441,Web Technologies-II,4,Elective
+BESE,7,CS443,E-Commerce And Solutions,3,Elective
+BESE,7,CS453,Programming Languages,3,Elective
+BESE,7,CS470,Machine Learning,3,Elective
+BESE,7,CS471,Machine Learning,4,Elective
+BESE,7,CS472,Natural Language Processing,3,Elective
+BESE,7,CS474,Computer Vision,3,Elective
+BESE,7,CS475,Computer Vision,3,Elective
+BESE,7,CS476,Speech And Image Processing,4,Elective
+BESE,7,CS481,Computer Forensics,4,Elective
+BESE,7,CS482,System Incident Handling,3,Elective
+BESE,7,CS490,Advanced Topics In Computing,3,Elective
+BESE,7,CS331,System Programming,3,Elective
+BESE,7,EC303,Mobile Application Development for SMEs,3,Elective
+BESE,7,EC312,Digital Image Processing,3,Elective
+BESE,7,EE102,Basic Electrical Engineering,4,Elective
+BESE,7,EE215,Electronic Devices And Circuits,4,Elective
+BESE,7,EE330,Digital Signal Processing,4,Elective
+BESE,7,EE414,Digital Electronics,4,Elective
+BESE,7,EE433,Digital Image Processing,4,Elective
+BESE,7,EE477,Analogue And Digital Communications,4,Elective
+BESE,7,SE301,Object Oriented Software Engineering,3,Elective
+BESE,7,SE313,Design Patterns,3,Elective
+BESE,7,SE422,Software Testing,3,Elective
+BESE,7,SE423,Software Metrics,3,Elective
+BESE,7,SE431,Software Engineering Economics,3,Elective
+BESE,7,SE440,Business Process Automation,3,Elective
+BESE,7,SE490,Advanced Topics In Software Engineering,3,Elective
+BESE,7,SE403,Agent Based Software Engineering,3,Elective
+BESE,7,CEM300,Procurement Management,3,Elective
+BESE,7,EE423,Embedded System Design,4,Elective
+BESE,7,CS423,Data Warehousing and Data Mining,4,Elective
+BESE,7,IS241,Network Security Engineering,4,Elective
+BESE,7,IS382,Security Engineering Management,3,Elective
+BESE,7,IS379,Digital Information Forensics,3,Elective
+BESE,7,CS404,Big Data Analytics,3,Elective
+BESE,7,CS405,Deep Learning,4,Elective
+BESE,7,CS245,Machine Learning,3,Elective
+BESE,7,CS347,Parallel and Distributed Computing,3,Elective
+BESE,7,CS416,Natural Language Processing,3,Elective
+BESE,7,CS419,Deep Learning,3,Elective
+BESE,7,CS381,Network Security,3,Elective
+BESE,7,CS473,Theory of Intelligent Systems,3,Elective
+BESE,7,EE232,Signals And Systems,3,Elective
+BESE,7,CS416-LLM,Large Language Models,4,Elective
+BESE,7,SE410,System Modeling and Simulation,3,Elective
+BESE,7,CS415,Mobile Application Development,4,Elective
+BESE,7,SEXXX-E70,Financial Technologies,3,Elective
+BESE,7,CSXXX-E73,Computer Graphics,3,Elective
+BESE,7,CSXXX-E74,Visual Programming,3,Elective
+BESE,7,CSXXX-E75,Real Time Systems,3,Elective
+BESE,7,CSXXX-E76,Data Encryption and Security,3,Elective
+BESE,7,CSXXX-E77,Network Security,3,Elective
+BESE,7,CSXXX-E78,Virtual and Augmented Reality,3,Elective
+BESE,7,CSXXX-E79,Reinforcement Learning,3,Elective
+BESE,7,CSXXX-E81,Large Language Models,3,Elective
+BESE,7,CSXXX-E82,Computer Forensics,3,Elective
+BESE,7,SEXXX-E83,Micro-services design and development,3,Elective
+BESE,7,CSXXX-E84,Natural Language Processing,4,Elective
+BESE,7,CSXXX-E85,Reinforcement Learning,4,Elective
+BESE,7,CSXXX-E86,Artificial Intelligence,3,Elective
+BESE,7,CSXXX-E87,Web Engineering,3,Elective
+BESE,7,CSXXX-E88,Data Mining,3,Elective
+BESE,7,CSXXX-E89,Advanced Programming,3,Elective
+BESE,7,EE201,Engineering Mechanics,3,Elective
+BESE,7,EE212,Basic Electronics,3,Elective
+BESE,7,EE322,Wireless Networks,3,Elective
+BESE,7,EE350,Data Communication,3,Elective
+BESE,7,EE430,Telecommunication Systems,3,Elective
+BESE,7,MATH133,Engineering Mathematics,3,Elective
+BESE,7,MATH221,Number Theory,3,Elective
+BESE,7,PHY401,Advanced Physics,3,Elective
+BESE,7,PHY434,Quantum Computation,3,Elective
+BESE,7,IS353,Cryptographic Design Engineering,4,Elective
+BESE,7,CS336,Embedded Systems,3,Elective
+BESE,7,CS335,Internet of Things,3,Elective
+BESE,7,ME446,Computer-Aided Engineering,3,Elective
+BESE,7,CS309,Computing and Society,3,Elective
+BESE,7,ECO130,Engineering Economics,2,Elective
+BESE,7,HRM241,Organizational Behaviour,3,Elective
+BESE,7,HRM441,Human Resource Management,2,Elective
+BESE,7,HRM442,Human Resource Management,3,Elective
+BESE,7,HU102,Psychology,3,Elective
+BESE,7,HU103,Principles of Sociology,3,Elective
+BESE,7,HU223,Professional Ethics,3,Elective
+BESE,7,HRM240,Organizational Behavior,2,Elective
+BESE,8,CCE401,Civic and Community Engagement,2,Core
+BESE,8,OHS101,Occupational Health and Safety,1,Core
+BESE,8,SE499,Final Year Design Project-II,4,Core
+BESE,8,HU107,Pakistan Studies,2,Core
+BESE,8,BIO215,Bioinformatics,3,Elective
+BESE,8,BIO317,Computational Biology,3,Elective
+BESE,8,CS213,Advanced Programming,4,Elective
+BESE,8,CS260,Human Computer Interaction,3,Elective
+BESE,8,CS271,Computational Logic,3,Elective
+BESE,8,CS321,Advanced Database Systems,3,Elective
+BESE,8,CS322,RDBMS Using Oracle,3,Elective
+BESE,8,CS332,Distributed Computing,4,Elective
+BESE,8,CS334,Open Source Systems,4,Elective
+BESE,8,CS340,Web Technologies-I,3,Elective
+BESE,8,CS342,Mobile Computing,3,Elective
+BESE,8,CS344,Web Engineering,4,Elective
+BESE,8,CS352,Theory of Automata and Formal Languages,3,Elective
+BESE,8,CS361,Computer Graphics,4,Elective
+BESE,8,CS362,Multimedia Systems And Design,3,Elective
+BESE,8,CS363,Visualization,3,Elective
+BESE,8,CS364,Game Programming,3,Elective
+BESE,8,CS370,Artificial Intelligence,4,Elective
+BESE,8,CS380,Introduction To Computer Security,3,Elective
+BESE,8,CS382,Fundamentals Of Cryptography,3,Elective
+BESE,8,CS414,Advanced Java With Emphasis On Internet Applications,4,Elective
+BESE,8,CS424,Information Retrieval,3,Elective
+BESE,8,CS425,Management Information Systems,3,Elective
+BESE,8,CS433,Applied Parallel Computing,3,Elective
+BESE,8,CS441,Web Technologies-II,4,Elective
+BESE,8,CS443,E-Commerce And Solutions,3,Elective
+BESE,8,CS453,Programming Languages,3,Elective
+BESE,8,CS470,Machine Learning,3,Elective
+BESE,8,CS471,Machine Learning,4,Elective
+BESE,8,CS472,Natural Language Processing,3,Elective
+BESE,8,CS474,Computer Vision,3,Elective
+BESE,8,CS475,Computer Vision,3,Elective
+BESE,8,CS476,Speech And Image Processing,4,Elective
+BESE,8,CS481,Computer Forensics,4,Elective
+BESE,8,CS482,System Incident Handling,3,Elective
+BESE,8,CS490,Advanced Topics In Computing,3,Elective
+BESE,8,CS331,System Programming,3,Elective
+BESE,8,EC303,Mobile Application Development for SMEs,3,Elective
+BESE,8,EC312,Digital Image Processing,3,Elective
+BESE,8,EE102,Basic Electrical Engineering,4,Elective
+BESE,8,EE215,Electronic Devices And Circuits,4,Elective
+BESE,8,EE330,Digital Signal Processing,4,Elective
+BESE,8,EE414,Digital Electronics,4,Elective
+BESE,8,EE433,Digital Image Processing,4,Elective
+BESE,8,EE477,Analogue And Digital Communications,4,Elective
+BESE,8,SE301,Object Oriented Software Engineering,3,Elective
+BESE,8,SE313,Design Patterns,3,Elective
+BESE,8,SE422,Software Testing,3,Elective
+BESE,8,SE423,Software Metrics,3,Elective
+BESE,8,SE431,Software Engineering Economics,3,Elective
+BESE,8,SE440,Business Process Automation,3,Elective
+BESE,8,SE490,Advanced Topics In Software Engineering,3,Elective
+BESE,8,SE403,Agent Based Software Engineering,3,Elective
+BESE,8,CEM300,Procurement Management,3,Elective
+BESE,8,EE423,Embedded System Design,4,Elective
+BESE,8,CS423,Data Warehousing and Data Mining,4,Elective
+BESE,8,IS241,Network Security Engineering,4,Elective
+BESE,8,IS382,Security Engineering Management,3,Elective
+BESE,8,IS379,Digital Information Forensics,3,Elective
+BESE,8,CS404,Big Data Analytics,3,Elective
+BESE,8,CS405,Deep Learning,4,Elective
+BESE,8,CS245,Machine Learning,3,Elective
+BESE,8,CS347,Parallel and Distributed Computing,3,Elective
+BESE,8,CS416,Natural Language Processing,3,Elective
+BESE,8,CS419,Deep Learning,3,Elective
+BESE,8,CS381,Network Security,3,Elective
+BESE,8,CS473,Theory of Intelligent Systems,3,Elective
+BESE,8,EE232,Signals And Systems,3,Elective
+BESE,8,CS416-LLM,Large Language Models,4,Elective
+BESE,8,SE410,System Modeling and Simulation,3,Elective
+BESE,8,CS415,Mobile Application Development,4,Elective
+BESE,8,SEXXX-E70,Financial Technologies,3,Elective
+BESE,8,CSXXX-E73,Computer Graphics,3,Elective
+BESE,8,CSXXX-E74,Visual Programming,3,Elective
+BESE,8,CSXXX-E75,Real Time Systems,3,Elective
+BESE,8,CSXXX-E76,Data Encryption and Security,3,Elective
+BESE,8,CSXXX-E77,Network Security,3,Elective
+BESE,8,CSXXX-E78,Virtual and Augmented Reality,3,Elective
+BESE,8,CSXXX-E79,Reinforcement Learning,3,Elective
+BESE,8,CSXXX-E81,Large Language Models,3,Elective
+BESE,8,CSXXX-E82,Computer Forensics,3,Elective
+BESE,8,SEXXX-E83,Micro-services design and development,3,Elective
+BESE,8,CSXXX-E84,Natural Language Processing,4,Elective
+BESE,8,CSXXX-E85,Reinforcement Learning,4,Elective
+BESE,8,CSXXX-E86,Artificial Intelligence,3,Elective
+BESE,8,CSXXX-E87,Web Engineering,3,Elective
+BESE,8,CSXXX-E88,Data Mining,3,Elective
+BESE,8,CSXXX-E89,Advanced Programming,3,Elective
