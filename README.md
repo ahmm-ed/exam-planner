@@ -2,6 +2,10 @@
 
 ExamPlanner schedules exams for up to six batches, assigns rooms and invigilators, checks conflicts and exports filtered .ics calendars.
 
+![ExamPlanner demo showing batch selection, scheduling and calendar export](evidence/demo.gif)
+
+[Open the 30-second MP4](demo.mp4)
+
 ## Windows 10/11 (64-bit)
 
 1. Extract the ZIP so `C:\ExamPlanner\CMakeLists.txt` exists.
