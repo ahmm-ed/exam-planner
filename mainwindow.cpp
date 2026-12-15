@@ -1,3 +1,5 @@
+#include "batchdialog.h"
+#include <QCloseEvent>
 #include <QDialogButtonBox>
 #include <QDialog>
 #include <QFileDialog>
@@ -26,13 +28,6 @@ MainWindow::MainWindow(QWidget *parent)
     } catch (const std::exception& error) {
         QMessageBox::critical(this, tr("Course file error"), QString::fromStdString(error.what()));
     }
-    populateBatchDegrees();
-    populateBatchSemesters();
-    connect(ui->batchDegree, &QComboBox::currentIndexChanged,
-            this, &MainWindow::populateBatchSemesters);
-    connect(ui->batchSemester, &QComboBox::currentIndexChanged,
-            this, &MainWindow::showBatchCourses);
-
     populateDegrees();
     populateSemesters();
     displayCourses();
@@ -58,6 +53,7 @@ MainWindow::MainWindow(QWidget *parent)
     ui->pages->setCurrentIndex(0);
     connect(ui->createBatchBtn, &QPushButton::clicked, this, [this] {
         ui->sidebar->setCurrentRow(2);
+        editBatch();
     });
 
     for (auto *table : findChildren<QTableWidget *>()) {
@@ -181,54 +177,6 @@ void MainWindow::displayCourses()
         "Credit hours: " + QString::number(totalCredits));
 }
 
-void MainWindow::populateBatchDegrees()
-{
-    ui->batchDegree->clear();
-    ui->batchDegree->addItem(tr("Select degree"));
-    for (const auto &degree : getDegrees(courses))
-        ui->batchDegree->addItem(QString::fromStdString(degree));
-
-    ui->batchDegree->setEnabled(ui->batchDegree->count() > 1);
-}
-
-void MainWindow::populateBatchSemesters()
-{
-    ui->batchSemester->clear();
-    ui->batchSemester->addItem(tr("Select semester"));
-    if (ui->batchDegree->currentIndex() > 0) {
-        const auto degree = ui->batchDegree->currentText().toStdString();
-        for (int semester : getSemesters(courses, degree))
-            ui->batchSemester->addItem(QString::number(semester), semester);
-    }
-    ui->batchSemester->setEnabled(ui->batchSemester->count() > 1);
-}
-
-void MainWindow::showBatchCourses()
-{
-    ui->coreCoursesList->clear();
-    ui->electivesList->clear();
-    if (ui->batchDegree->currentIndex() <= 0 || ui->batchSemester->currentIndex() <= 0)
-        return;
-
-    const auto degree = ui->batchDegree->currentText().toStdString();
-    const int semester = ui->batchSemester->currentData().toInt();
-    for (const auto &course : courses) {
-        if (course.degree != degree || course.semester != semester)
-            continue;
-
-        const QString label = tr("%1 - %2 (%3 CH)")
-            .arg(QString::fromStdString(course.code), QString::fromStdString(course.name))
-            .arg(course.creditHours);
-        if (course.type == "Core") {
-            ui->coreCoursesList->addItem(label);
-        } else if (course.type == "Elective") {
-            auto *item = new QListWidgetItem(label, ui->electivesList);
-            item->setData(Qt::UserRole, QString::fromStdString(course.code));
-            item->setCheckState(Qt::Unchecked);
-        }
-    }
-}
-
 namespace {
 QString textOf(const string &s) { return QString::fromStdString(s); }
 
@@ -269,25 +217,8 @@ void MainWindow::initializePlanner()
     for (auto *filter : filters)
         connect(filter,&QCheckBox::toggled,this,&MainWindow::displaySchedule);
     settings(false);
-    ui->selectedBatchesTable->setSelectionMode(QAbstractItemView::SingleSelection);
-    connect(ui->selectedBatchesTable,&QTableWidget::itemSelectionChanged,this,[this]{
-        const int row=ui->selectedBatchesTable->currentRow();
-        const bool selected=row>=0 && row<int(batches.size()) && !ui->selectedBatchesTable->selectedItems().empty();
-        ui->removeBatchBtn->setEnabled(selected);
-        ui->editGroupsBtn->setEnabled(selected && !batches[row].groups.empty());
-    });
-    connect(ui->editGroupsBtn,&QPushButton::clicked,this,[this]{
-        int row=ui->selectedBatchesTable->currentRow();
-        if (row>=0 && row<int(batches.size()) && editEnrollment(batches[row]))
-            invalidateSchedule();
-    });
     connect(ui->filterElectivesBtn,&QPushButton::clicked,this,&MainWindow::filterElectives);
-    connect(ui->selectedBatchesTable,&QTableWidget::currentCellChanged,this,[this](int row){
-        ui->editGroupsBtn->setEnabled(row>=0 && row<int(batches.size()) && !batches[row].groups.empty());
-    });
-    connect(ui->batchSemester,&QComboBox::currentIndexChanged,this,&MainWindow::updateDashboard);
-    connect(ui->addBatchBtn,&QPushButton::clicked,this,&MainWindow::addBatch);
-    connect(ui->removeBatchBtn,&QPushButton::clicked,this,&MainWindow::removeBatch);
+    connect(ui->addBatchBtn,&QPushButton::clicked,this,[this]{editBatch();});
     connect(ui->saveBatchBtn,&QPushButton::clicked,this,&MainWindow::saveSelectedBatches);
     for (auto *button : {ui->loadBatchBtn,ui->loadBtn}) {
         button->setEnabled(true);
@@ -309,68 +240,147 @@ void MainWindow::initializePlanner()
     displaySelectedBatches();
 }
 
-void MainWindow::addBatch()
+void MainWindow::editBatch(int index, bool electivesFirst)
 {
-    if (batches.size()>=maxBatches || ui->batchSemester->currentIndex()<=0) return;
-    Batch b{};
-    b.degree=ui->batchDegree->currentText().toStdString();
-    b.semester=ui->batchSemester->currentData().toInt();
-    b.studentCount=ui->studentCount->value();
-    b.batchID=b.degree+"-"+to_string(b.semester);
-    if (isDuplicateBatch(batches,b.degree,b.semester)) {
-        QMessageBox::warning(this,tr("Duplicate batch"),tr("This batch is already selected."));
-        return;
-    }
-    b.courses=getCourses(courses,b.degree,b.semester);
-    const auto options=getElectives(courses,b.degree,b.semester);
-    for (int i=0; i<ui->electivesList->count(); ++i)
-        if (ui->electivesList->item(i)->checkState()==Qt::Checked)
-            b.courses.push_back(options.at(i));
-    if (b.courses.empty()) {
-        QMessageBox::warning(this,tr("No courses"),tr("Select at least one course."));
-        return;
-    }
-    for (const auto &c : b.courses)
-        if (c.type=="Elective") b.groups[c.code].students=b.studentCount;
-    if (!b.groups.empty() && !editEnrollment(b)) return;
-    batches.push_back(b);
-    ui->batchDegree->setCurrentIndex(0);
-    displaySelectedBatches();
-}
-
-void MainWindow::removeBatch()
-{
-    int row=ui->selectedBatchesTable->currentRow();
-    if (row<0 || row>=int(batches.size())) return;
-    batches.erase(batches.begin()+row);
-    displaySelectedBatches();
-}
-
-void MainWindow::displaySelectedBatches()
-{
-    for (auto *table : {ui->selectedBatchesTable,ui->batchSummary}) {
-        table->setRowCount(0);
-        for (const auto &b : batches) {
-            int credits=0;
-            for (const auto &c : b.courses) credits+=c.creditHours;
-            appendRow(table,{textOf(b.degree),QString::number(b.semester),QString::number(b.studentCount),
-                             QString::number(b.courses.size()),QString::number(credits)});
+    if (index<0 && batches.size()>=maxBatches) return;
+    auto *dialog=new BatchDialog(courses,batches,index,electivesFirst,this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    connect(dialog,&QDialog::accepted,this,[this,dialog,index]{
+        const Batch &draft=dialog->resultBatch();
+        if (index<0) {
+            batches.push_back(draft);
+        } else {
+            auto &original=batches.at(index);
+            // Core courses and batch identity are fixed while editing.
+            bool same=original.studentCount==draft.studentCount &&
+                      original.groups.size()==draft.groups.size();
+            for (const auto &[code,g] : draft.groups) {
+                const auto it=original.groups.find(code);
+                if (it==original.groups.end() || it->second.students!=g.students ||
+                    it->second.disjoint!=g.disjoint) same=false;
+            }
+            if (same) return;
+            original=draft;
         }
+        displaySelectedBatches(true);
+    });
+    dialog->open();
+}
+
+void MainWindow::removeBatch(int index)
+{
+    if (QMessageBox::question(this,tr("Delete batch"),
+        tr("Delete %1 and its elective selections?").arg(textOf(batches.at(index).batchID)),
+        QMessageBox::Yes|QMessageBox::No,QMessageBox::No)!=QMessageBox::Yes) return;
+    batches.erase(batches.begin()+index);
+    displaySelectedBatches(true);
+}
+
+void MainWindow::displaySelectedBatches(bool changed)
+{
+    dirty=changed;
+    needsRegeneration=changed && (needsRegeneration || !schedule.exams.empty());
+    ui->saveStatus->setText(changed ? tr("Unsaved changes. Save batches to keep them.") : QString());
+    if (needsRegeneration) ui->saveStatus->setText(tr("Unsaved changes. Regenerate the datesheet."));
+    set<string> unchecked;
+    for (auto *filter : filters)
+        if (changed && !filter->isChecked()) unchecked.insert(filter->text().toStdString());
+    set<pair<string,string>> kept;
+    ui->batchSummary->setRowCount(0);
+    auto *area=new QWidget;
+    area->setObjectName("cardArea");
+    auto *cards=new QVBoxLayout(area);
+    cards->setContentsMargins(0,0,8,0);
+    cards->setSpacing(12);
+    if (batches.empty()) {
+        auto *empty=new QLabel(tr("No batches yet. Choose Add batch to get started."));
+        empty->setAlignment(Qt::AlignCenter);
+        cards->addWidget(empty,1);
     }
+    for (int i=0;i<int(batches.size());++i) {
+        const auto &b=batches[i];
+        QStringList names;
+        int credits=0;
+        for (const auto &c : b.courses) {
+            credits+=c.creditHours;
+            if (c.type!="Elective") continue;
+            names << textOf(c.name);
+            if (changed && hiddenElectives.count({b.batchID,c.code})) kept.emplace(b.batchID,c.code);
+        }
+        appendRow(ui->batchSummary,{textOf(b.degree),QString::number(b.semester),QString::number(b.studentCount),
+                             QString::number(b.courses.size()),QString::number(credits)});
+        auto *card=new QFrame;
+        card->setObjectName("batchPanel");
+        auto *body=new QVBoxLayout(card);
+        body->setContentsMargins(18,15,18,15);
+        body->setSpacing(10);
+        auto *header=new QHBoxLayout;
+        auto *title=new QLabel(tr("%1   ·   Semester %2").arg(textOf(b.degree)).arg(b.semester));
+        title->setObjectName("batchHeading");
+        header->addWidget(title,1);
+        header->addWidget(new QLabel(tr("%1 students    ·    %2 core    ·    %3 electives    ·    %4 CH")
+            .arg(b.studentCount).arg(b.courses.size()-b.groups.size()).arg(names.size()).arg(credits)));
+        body->addLayout(header);
+        bool offered=!getElectives(courses,b.degree,b.semester).empty();
+        auto *description=new QLabel(!offered ? tr("No electives offered this semester.") :
+            names.empty() ? tr("No electives selected yet.") : names.join("   ·   "));
+        description->setTextFormat(Qt::PlainText);
+        description->setWordWrap(true);
+        description->setObjectName("electiveCaption");
+        body->addWidget(description);
+        auto *actions=new QHBoxLayout;
+        auto *manage=new QPushButton(tr("Manage electives"));
+        auto *edit=new QPushButton(tr("Edit batch"));
+        auto *remove=new QPushButton(tr("Delete batch"));
+        manage->setVisible(offered);
+        manage->setObjectName("manageElectives");
+        edit->setObjectName("editBatch");
+        remove->setObjectName("deleteBatch");
+        edit->setStyleSheet("QPushButton {background:#e8f0ff;color:#174db7;} QPushButton:hover {background:#d9e6ff;}");
+        remove->setStyleSheet("QPushButton {background:white;color:#ab2727;} QPushButton:hover {background:#ffeded;}");
+        for (auto *button : {manage,edit,remove})
+            button->setAccessibleName(button->text()+" "+textOf(b.batchID));
+        actions->addWidget(manage);
+        actions->addWidget(edit);
+        actions->addStretch();
+        actions->addWidget(remove);
+        body->addLayout(actions);
+        connect(manage,&QPushButton::clicked,this,[this,i]{editBatch(i,true);});
+        connect(edit,&QPushButton::clicked,this,[this,i]{editBatch(i);});
+        connect(remove,&QPushButton::clicked,this,[this,i]{removeBatch(i);});
+        cards->addWidget(card);
+    }
+    if (!batches.empty()) cards->addStretch();
+    if (auto *previous=ui->batchScroll->takeWidget()) previous->deleteLater();
+    ui->batchScroll->setWidget(area);
     ui->batchSummary->findChild<QLabel*>("emptyCaption")->setVisible(batches.empty());
-    ui->removeBatchBtn->setEnabled(false);
-    ui->editGroupsBtn->setEnabled(false);
-    hiddenElectives.clear();
+    hiddenElectives=std::move(kept);
     ui->filterElectivesBtn->setEnabled(any_of(batches.begin(),batches.end(),
         [](const Batch &b){return !b.groups.empty();}));
     for (size_t i=0; i<filters.size(); ++i) {
         const QSignalBlocker guard(filters[i]);
         filters[i]->setVisible(i<batches.size());
-        filters[i]->setChecked(i<batches.size());
-        if (i<batches.size()) filters[i]->setText(textOf(batches[i].batchID));
+        if (i<batches.size()) {
+            filters[i]->setText(textOf(batches[i].batchID));
+            filters[i]->setChecked(!unchecked.count(batches[i].batchID));
+        } else {
+            filters[i]->setText({});
+            filters[i]->setChecked(false);
+        }
     }
     updateDashboard();
     invalidateSchedule();
+}
+
+void MainWindow::closeEvent(QCloseEvent *event)
+{
+    if (dirty && QMessageBox::question(this,tr("Unsaved batches"),
+        tr("Discard unsaved changes and close? Choose No to return and save."),
+        QMessageBox::Yes|QMessageBox::No,QMessageBox::No)!=QMessageBox::Yes) {
+        event->ignore();
+        return;
+    }
+    event->accept();
 }
 
 void MainWindow::updateDashboard()
@@ -383,8 +393,9 @@ void MainWindow::updateDashboard()
     ui->roomValue->setNum(int(classrooms.size()));
     ui->invigilatorValue->setNum(available);
     ui->batchCount->setText(tr("%1 of %2 batches").arg(batches.size()).arg(maxBatches));
-    ui->addBatchBtn->setEnabled(batches.size()<maxBatches && ui->batchSemester->currentIndex()>0);
-    ui->saveBatchBtn->setEnabled(!batches.empty());
+    ui->addBatchBtn->setEnabled(batches.size()<maxBatches && !courses.empty());
+    ui->createBatchBtn->setEnabled(ui->addBatchBtn->isEnabled());
+    ui->saveBatchBtn->setEnabled(!batches.empty() || dirty);
     ui->generateBtn->setEnabled(count && available && !classrooms.empty());
 }
 
@@ -408,6 +419,10 @@ void MainWindow::saveSelectedBatches()
     }
     if (!writeFile(path,QJsonDocument(rows).toJson()))
         QMessageBox::warning(this,tr("Save failed"),tr("Could not write the batch file."));
+    else {
+        dirty=false;
+        ui->saveStatus->setText(tr("Batches saved."));
+    }
 }
 
 void MainWindow::loadSelectedBatches()
@@ -418,8 +433,10 @@ void MainWindow::loadSelectedBatches()
     auto invalid=[this]{ QMessageBox::warning(this,tr("Load failed"),
         tr("Check the batch file and course catalogue. Current batches were kept.")); };
     if (!file.open(QIODevice::ReadOnly)) return invalid();
-    const auto rows=QJsonDocument::fromJson(file.readAll()).array();
-    if (rows.empty() || rows.size()>maxBatches) return invalid();
+    const auto document=QJsonDocument::fromJson(file.readAll());
+    if (!document.isArray()) return invalid();
+    const auto rows=document.array();
+    if (rows.size()>maxBatches) return invalid();
     vector<Batch> loaded;
     for (const auto &value : rows) {
         const auto row=value.toObject();
@@ -429,7 +446,7 @@ void MainWindow::loadSelectedBatches()
         b.studentCount=row["students"].toInt();
         b.batchID=b.degree+"-"+to_string(b.semester);
         if (isDuplicateBatch(loaded,b.degree,b.semester) || b.studentCount<1 ||
-            b.studentCount>ui->studentCount->maximum() || !row["electives"].isArray()) return invalid();
+            b.studentCount>BatchDialog::maxStudents || !row["electives"].isArray()) return invalid();
         b.courses=getCourses(courses,b.degree,b.semester);
         auto options=getElectives(courses,b.degree,b.semester);
         for (const auto &code : row["electives"].toArray()) {
@@ -467,8 +484,8 @@ void MainWindow::loadSelectedBatches()
         }
         loaded.push_back(b);
     }
-    if (!batches.empty() && QMessageBox::question(this,tr("Load batches"),
-        tr("Replace the current batches and clear the datesheet?"))!=QMessageBox::Yes) return;
+    if ((dirty || !batches.empty()) && QMessageBox::question(this,tr("Load batches"),
+        tr("Replace current batches, discard unsaved changes and clear the datesheet?"))!=QMessageBox::Yes) return;
     batches=std::move(loaded);
     displaySelectedBatches();
 }
@@ -523,7 +540,9 @@ void MainWindow::generate()
         {0,ui->gap1->value(),ui->gap2->value(),ui->gap3->value(),ui->gap4->value()}};
     try {
         schedule=generateSchedule(batches,classrooms,invigilators,rules);
-        for (size_t i=0; i<batches.size(); ++i) filters[i]->setChecked(true);
+        if (needsRegeneration)
+            ui->saveStatus->setText(dirty ? tr("Unsaved changes. Save batches to keep them.") : QString());
+        needsRegeneration=false;
         ui->examCalendar->setSelectedDate(schedule.exams.front().date);
         displaySchedule();
     } catch (const std::exception &error) {
@@ -571,7 +590,7 @@ void MainWindow::displaySchedule()
     if (!ui->dayExams->count())
         ui->dayExams->addItem(count ? tr("No exams on this day. Select a highlighted date.")
                                     : tr("No exams to display."));
-    ui->examStatus->setText(tr("%1 of %2 exams included in export").arg(count).arg(schedule.exams.size()));
+    ui->examStatus->setText(needsRegeneration ? tr("Batches changed. Regenerate the datesheet.") : tr("%1 of %2 exams included in export").arg(count).arg(schedule.exams.size()));
     ui->exportBtn->setEnabled(count>0);
 }
 
@@ -631,86 +650,6 @@ void MainWindow::exportICS()
 
     if (!writeFile(path,calendarData(selected,[this](const Exam &e){return sessionTimes(e);})))
         QMessageBox::warning(this,tr("Export failed"),tr("Could not write the calendar file."));
-}
-
-bool MainWindow::editEnrollment(Batch &batch)
-{
-    QDialog dialog(this);
-    dialog.setWindowTitle(tr("Elective enrollment • %1").arg(textOf(batch.batchID)));
-    auto *layout=new QVBoxLayout(&dialog);
-    auto *hint=new QLabel(tr("Enter the student count for each elective (batch size %1). "
-        "Keep a pair checked if anyone takes both or if you are unsure. "
-        "Uncheck only pairs with no shared students.").arg(batch.studentCount));
-    hint->setWordWrap(true);
-    layout->addWidget(hint);
-    vector<Course> options;
-    for (const auto &c : batch.courses)
-        if (c.type=="Elective") options.push_back(c);
-    int n=int(options.size());
-    auto *grid=new QTableWidget(n,n+2);
-    grid->setObjectName("overlapMatrix");
-    grid->setStyleSheet("QTableWidget { color:#142943; background:white; }");
-    grid->setSelectionMode(QAbstractItemView::NoSelection);
-    grid->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    grid->verticalHeader()->hide();
-    QStringList headers{tr("Elective"),tr("Students")};
-    for (const auto &course : options) headers<<textOf(course.code);
-    grid->setHorizontalHeaderLabels(headers);
-    for (int i=0;i<n;++i) {
-        const auto &course=options[i];
-        auto *label=new QTableWidgetItem(textOf(course.code+"  "+course.name));
-        label->setToolTip(label->text());
-        grid->setItem(i,0,label);
-        auto *count=new QSpinBox;
-        count->setRange(1,batch.studentCount);
-        count->setValue(batch.groups.at(course.code).students);
-        grid->setCellWidget(i,1,count);
-        for (int j=0;j<n;++j) {
-            auto *cell=new QTableWidgetItem;
-            if (i==j) {
-                cell->setFlags(Qt::NoItemFlags);
-                cell->setBackground(QColor("#e3eaf2"));
-            } else {
-                cell->setFlags(Qt::ItemIsEnabled | Qt::ItemIsUserCheckable);
-                cell->setToolTip(textOf(course.name+" / "+options[j].name));
-                cell->setCheckState(hasStudentConflict(batch,course,options[j]) ? Qt::Checked : Qt::Unchecked);
-            }
-            grid->setItem(i,j+2,cell);
-        }
-    }
-    grid->resizeColumnsToContents();
-    grid->setColumnWidth(0,300);
-    grid->setColumnWidth(1,105);
-    grid->verticalHeader()->setDefaultSectionSize(44);
-    connect(grid,&QTableWidget::itemChanged,&dialog,[grid](QTableWidgetItem *item){
-        if (item->column()<2) return;
-        const QSignalBlocker guard(grid);
-        grid->item(item->column()-2,item->row()+2)->setCheckState(item->checkState());
-    });
-    layout->addWidget(grid);
-    auto *buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);
-    layout->addWidget(buttons);
-    connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
-    connect(buttons,&QDialogButtonBox::accepted,&dialog,[&]{
-        map<string,ElectiveGroup> groups;
-        for (int i=0;i<n;++i) {
-            auto &group=groups[options[i].code];
-            group.students=qobject_cast<QSpinBox*>(grid->cellWidget(i,1))->value();
-            for (int j=0;j<n;++j) {
-                if (i==j || grid->item(i,j+2)->checkState()==Qt::Checked) continue;
-                group.disjoint.insert(options[j].code);
-            }
-        }
-        const auto error = enrollmentError(groups, batch.studentCount);
-        if (!error.empty()) {
-            QMessageBox::warning(&dialog, tr("Enrollment conflict"), textOf(error));
-            return;
-        }
-        batch.groups=std::move(groups);
-        dialog.accept();
-    });
-    dialog.resize(810,410);
-    return dialog.exec()==QDialog::Accepted;
 }
 
 void MainWindow::filterElectives()
