@@ -149,11 +149,11 @@ void displayBatches(vector<Batch> batch){
         cout<<"degree: "<<batch[i].degree<<" ";
         cout<<"semester: "<<batch[i].semester<<" ";
         cout<<"students: "<<batch[i].studentCount<<endl;
-        for(int i =0;i<batch[i].courses.size();i++){
+        for(int j =0;i<batch[j].courses.size();j++){
             cout<<"Course"<< i<<": ";
-            cout<<"code: "<< batch[i].courses[i].code<<" ";
-            cout<<"name: "<<batch[i].courses[i].name<<" ";
-            cout<<"credit hours: "<<batch[i].courses[i].creditHours<<endl;
+            cout<<"code: "<< batch[i].courses[j].code<<" ";
+            cout<<"name: "<<batch[i].courses[j].name<<" ";
+            cout<<"credit hours: "<<batch[i].courses[j].creditHours<<endl;
         }
     cout<<"total courses for batch "<<i<<": "<<batch[i].courses.size();
     }
