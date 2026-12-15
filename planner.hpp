@@ -24,12 +24,22 @@ struct Course {
     string type;
 };
 
+#include <map>
+#include <set>
+
+// Missing overlap information is treated conservatively.
+struct ElectiveGroup {
+    int students = 0;
+    set<string> disjoint;
+};
+
 struct Batch {
     string batchID;
     string degree;
     int semester;
     int studentCount;
     vector<Course> courses;
+    map<string,ElectiveGroup> groups;
 };
 
 struct Classroom {
@@ -51,6 +61,7 @@ struct Exam {
     TimeSlot slot;
     Classroom room;
     Invigilator invigilator;
+    int students = 0;
 };
 
 struct Schedule {
@@ -102,3 +113,7 @@ void mostGaps(vector<Exam> &sessions, const Batch &batch, const Rules &rules);
 Schedule generateSchedule(vector<Batch> batches, const vector<Classroom> &rooms,
                           const vector<Invigilator> &staff, const Rules &rules);
 void validateSchedule(const Schedule &schedule, const vector<Batch> &batches, const Rules &rules);
+
+int getExamStudentCount(const Batch &batch, const Course &course);
+bool hasStudentConflict(const Batch &batch, const Course &a, const Course &b);
+string enrollmentError(const map<string, ElectiveGroup> &groups, int batchSize);

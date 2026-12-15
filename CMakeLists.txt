@@ -14,6 +14,7 @@ qt_add_executable(ExamPlanner
 
     planner.hpp
     data.cpp
+    enrollment.cpp
     dates.cpp
     scheduler.cpp
     mostGaps.cpp
@@ -46,3 +47,11 @@ qt_generate_deploy_app_script(
     NO_UNSUPPORTED_PLATFORM_ERROR
 )
 install(SCRIPT ${deploy_script})
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(EnrollmentTests tests/enrollment_test.cpp enrollment.cpp)
+    target_include_directories(EnrollmentTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(EnrollmentTests PRIVATE Qt::Core)
+    add_test(NAME EnrollmentValidation COMMAND EnrollmentTests)
+endif()
