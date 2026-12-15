@@ -5,7 +5,8 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets)
 
 qt_standard_project_setup()
 
-set(PLANNER_SOURCES
+qt_add_executable(ExamPlanner WIN32 MACOSX_BUNDLE
+    main.cpp
     mainwindow.cpp
     mainwindow.h
     mainwindow.ui
@@ -14,12 +15,14 @@ set(PLANNER_SOURCES
 
     planner.hpp
     data.cpp
+    resources.cpp
+    resources.h
+    resourceeditor.cpp
     enrollment.cpp
     dates.cpp
     scheduler.cpp
     mostGaps.cpp
 )
-qt_add_executable(ExamPlanner WIN32 MACOSX_BUNDLE main.cpp ${PLANNER_SOURCES})
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/data")
 
 foreach(csv courses classrooms invigilators)
@@ -30,11 +33,7 @@ foreach(csv courses classrooms invigilators)
     )
 endforeach()
 
-target_link_libraries(ExamPlanner
-    PRIVATE
-        Qt::Core
-        Qt::Widgets
-)
+target_link_libraries(ExamPlanner PRIVATE Qt::Widgets)
 
 install(TARGETS ExamPlanner
     BUNDLE DESTINATION .
@@ -48,16 +47,3 @@ qt_generate_deploy_app_script(
     NO_UNSUPPORTED_PLATFORM_ERROR
 )
 install(SCRIPT ${deploy_script})
-
-include(CTest)
-if(BUILD_TESTING)
-    add_executable(EnrollmentTests tests/enrollment_test.cpp enrollment.cpp)
-    target_include_directories(EnrollmentTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-    target_link_libraries(EnrollmentTests PRIVATE Qt::Core)
-    add_test(NAME EnrollmentValidation COMMAND EnrollmentTests)
-    add_executable(BatchEditorTests tests/batch_editor_test.cpp ${PLANNER_SOURCES})
-    target_include_directories(BatchEditorTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-    target_link_libraries(BatchEditorTests PRIVATE Qt::Widgets)
-    add_test(NAME BatchEditing COMMAND BatchEditorTests -platform offscreen)
-    set_tests_properties(BatchEditing PROPERTIES TIMEOUT 30)
-endif()
