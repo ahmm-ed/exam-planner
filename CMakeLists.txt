@@ -5,12 +5,12 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets)
 
 qt_standard_project_setup()
 
-qt_add_executable(ExamPlanner
-    WIN32 MACOSX_BUNDLE
-    main.cpp
+set(PLANNER_SOURCES
     mainwindow.cpp
     mainwindow.h
     mainwindow.ui
+    batchdialog.h
+    batchdialog.cpp
 
     planner.hpp
     data.cpp
@@ -19,6 +19,7 @@ qt_add_executable(ExamPlanner
     scheduler.cpp
     mostGaps.cpp
 )
+qt_add_executable(ExamPlanner WIN32 MACOSX_BUNDLE main.cpp ${PLANNER_SOURCES})
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/data")
 
 foreach(csv courses classrooms invigilators)
@@ -54,4 +55,9 @@ if(BUILD_TESTING)
     target_include_directories(EnrollmentTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(EnrollmentTests PRIVATE Qt::Core)
     add_test(NAME EnrollmentValidation COMMAND EnrollmentTests)
+    add_executable(BatchEditorTests tests/batch_editor_test.cpp ${PLANNER_SOURCES})
+    target_include_directories(BatchEditorTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(BatchEditorTests PRIVATE Qt::Widgets)
+    add_test(NAME BatchEditing COMMAND BatchEditorTests -platform offscreen)
+    set_tests_properties(BatchEditing PROPERTIES TIMEOUT 30)
 endif()
