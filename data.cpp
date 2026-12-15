@@ -4,6 +4,7 @@
 #include "planner.hpp"
 #include <algorithm>
 #include <sstream>
+#include <stdexcept>
 using namespace std;
 
 
@@ -61,33 +62,55 @@ vector<int> getSemesters(const vector<Course>& courses, string degree) {
 }
 
 vector<Course> loadCourses() {
-    vector<Course> courses;
     ifstream file("data/courses.csv");
+    if (!file) {
+        throw runtime_error("Unable to open data/courses.csv");
+    }
+
+    vector<Course> courses;
     string line;
+    getline(file, line); // Skip the column headings.
+    int lineNumber = 1;
 
-    getline(file, line); 
     while (getline(file, line)) {
+        ++lineNumber;
+        if (!line.empty() && line.back() == '\r') line.pop_back();
         if (line.empty()) continue;
+
         stringstream ss(line);
-        Course course;
-        string value;
-        getline(ss, course.degree, ',');
+        Course course{};
+        string semester, credits;
+        auto invalidRow = [lineNumber]() {
+            return runtime_error("Invalid course data at line " + to_string(lineNumber));
+        };
 
-        getline(ss, value, ',');
-        course.semester = stoi(value);
+        if (!getline(ss, course.degree, ',') ||
+            !getline(ss, semester, ',') ||
+            !getline(ss, course.code, ',') ||
+            !getline(ss, course.name, ',') ||
+            !getline(ss, credits, ',') ||
+            !getline(ss, course.type)) {
+            throw invalidRow();
+        }
 
-        getline(ss, course.code, ',');
-        getline(ss, course.name, ',');
-        getline(ss, value, ',');
-        course.creditHours = stoi(value);
+        // Require the entire numeric field to be valid, including its last character.
+        istringstream semesterInput(semester), creditInput(credits);
+        if (!(semesterInput >> course.semester) || !semesterInput.eof() ||
+            !(creditInput >> course.creditHours) || !creditInput.eof() ||
+            course.degree.empty() || course.code.empty() || course.name.empty() ||
+            course.semester <= 0 || course.creditHours < 1 || course.creditHours > 5 ||
+            (course.type != "Core" && course.type != "Elective")) {
+            throw invalidRow();
+        }
 
-        getline(ss, course.type);
         courses.push_back(course);
     }
-    file.close();
 
+    if (file.bad()) throw runtime_error("Error reading data/courses.csv");
+    if (courses.empty()) throw runtime_error("No courses found in data/courses.csv");
     return courses;
 }
+
 vector<Classroom> loadClassrooms(){
     vector<Classroom> classrooms;
     ifstream file("data/classrooms.csv");
