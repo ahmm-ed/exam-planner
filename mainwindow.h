@@ -30,18 +30,16 @@ private:
     void populateDegrees();
     void populateSemesters();
     void displayCourses();
-    void populateBatchDegrees();
-    void populateBatchSemesters();
-    void showBatchCourses();
-
+    bool dirty = false;
+    bool needsRegeneration = false;
+    void closeEvent(QCloseEvent *event) override;
     Schedule schedule;
     vector<QCheckBox*> filters;
     set<pair<string,string>> hiddenElectives;
-    bool editEnrollment(Batch &batch);
     void filterElectives();
-    void addBatch();
-    void removeBatch();
-    void displaySelectedBatches();
+    void editBatch(int index = -1, bool electivesFirst = false);
+    void removeBatch(int index);
+    void displaySelectedBatches(bool changed = false);
     void updateDashboard();
     void saveSelectedBatches();
     void loadSelectedBatches();
