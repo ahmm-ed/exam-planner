@@ -533,13 +533,7 @@ QListWidget::item:selected {
             </property>
            </widget>
           </item>
-          <item>
-           <widget class="QLabel" name="coursesSubtitle">
-            <property name="text">
-             <string>Browse the course catalogue by degree and semester.</string>
-            </property>
-           </widget>
-          </item>
+
          </layout>
         </item>
         <item>
@@ -678,7 +672,7 @@ QListWidget::item:selected {
          <item><widget class="QLabel" name="batchCount"/></item>
          <item><widget class="QPushButton" name="addBatchBtn"><property name="text"><string>+ Add batch</string></property></widget></item>
         </layout></item>
-        <item><widget class="QLabel" name="batchesSubtitle"><property name="text"><string>Manage electives to add or remove courses and set enrollment for each batch.</string></property></widget></item>
+
         <item><widget class="QScrollArea" name="batchScroll">
          <property name="widgetResizable"><bool>true</bool></property>
          <property name="styleSheet"><string>QScrollArea, QWidget#cardArea {background:transparent;border:none;}</string></property>
@@ -907,13 +901,7 @@ QListWidget::item:selected {
             </property>
            </widget>
           </item>
-          <item>
-           <widget class="QLabel" name="datesheetSubtitle">
-            <property name="text">
-             <string>Choose an exam period and review the calendar.</string>
-            </property>
-           </widget>
-          </item>
+
          </layout>
         </item>
         <item>
@@ -1266,7 +1254,7 @@ QListWidget::item:selected {
           <item>
            <widget class="QLabel" name="settingsSubtitle">
             <property name="text">
-             <string>Set exam times, preparation days and daily limits.</string>
+             <string></string>
             </property>
            </widget>
           </item>

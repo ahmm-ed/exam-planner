@@ -6,22 +6,22 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets)
 qt_standard_project_setup()
 
 qt_add_executable(ExamPlanner WIN32 MACOSX_BUNDLE
-    main.cpp
-    mainwindow.cpp
-    mainwindow.h
-    mainwindow.ui
-    batchdialog.h
-    batchdialog.cpp
+    src/main.cpp
+    src/mainwindow.cpp
+    src/mainwindow.h
+    src/mainwindow.ui
+    src/batchdialog.h
+    src/batchdialog.cpp
 
-    planner.hpp
-    data.cpp
-    resources.cpp
-    resources.h
-    resourceeditor.cpp
-    enrollment.cpp
-    dates.cpp
-    scheduler.cpp
-    mostGaps.cpp
+    src/planner.hpp
+    src/courses.cpp
+    src/resources.cpp
+    src/resources.h
+    src/resourceeditor.cpp
+    src/enrollmentchecks.cpp
+    src/examdates.cpp
+    src/scheduler.cpp
+    src/mostGaps.cpp
 )
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/data")
 
