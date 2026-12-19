@@ -64,6 +64,14 @@ struct Schedule {
     vector<Exam> exams;
 };
 
+struct ScheduleAnalytics {
+    int examCount = 0;
+    int examDays = 0;
+    double avgPrepGap = 0.0;
+    double minPrepGap = 0;
+    int maxPrepGap = 0;
+    int sameDayPairs = 0;
+};
 constexpr int maxBatches = 6;
 constexpr int maxSlots = 2; // Morning and afternoon.
 
@@ -97,3 +105,4 @@ void validateSchedule(const Schedule &schedule, const vector<Batch> &batches, co
 int getExamStudentCount(const Batch &batch, const Course &course);
 bool hasStudentConflict(const Batch &batch, const Course &a, const Course &b);
 string enrollmentError(const map<string, ElectiveGroup> &groups, int batchSize);
+ScheduleAnalytics analyzeSchedule(const Schedule& schedule);
