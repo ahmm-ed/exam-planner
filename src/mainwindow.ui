@@ -147,7 +147,7 @@ QListWidget::item:selected {
           <number>4</number>
          </property>
          <property name="currentRow">
-          <number>0</number>
+          <number>-1</number>
          </property>
          <item>
           <property name="text">
@@ -156,7 +156,7 @@ QListWidget::item:selected {
          </item>
          <item>
           <property name="text">
-           <string>Courses</string>
+           <string>Course Catalogue</string>
           </property>
          </item>
          <item>
@@ -533,7 +533,6 @@ QListWidget::item:selected {
             </property>
            </widget>
           </item>
-
          </layout>
         </item>
         <item>
@@ -661,28 +660,79 @@ QListWidget::item:selected {
        </layout>
       </widget>
       <widget class="QWidget" name="batchesPage">
-       <layout class="QVBoxLayout" name="batchLayout" stretch="0,0,1,0">
-        <property name="spacing"><number>14</number></property>
-        <property name="leftMargin"><number>26</number></property>
-        <property name="rightMargin"><number>26</number></property>
-        <property name="topMargin"><number>26</number></property>
-        <property name="bottomMargin"><number>26</number></property>
-        <item><layout class="QHBoxLayout" name="batchHeader" stretch="1,0,0">
-         <item><widget class="QLabel" name="batchesTitle"><property name="text"><string>Batches</string></property></widget></item>
-         <item><widget class="QLabel" name="batchCount"/></item>
-         <item><widget class="QPushButton" name="addBatchBtn"><property name="text"><string>+ Add batch</string></property></widget></item>
-        </layout></item>
-
-        <item><widget class="QScrollArea" name="batchScroll">
-         <property name="widgetResizable"><bool>true</bool></property>
-         <property name="styleSheet"><string>QScrollArea, QWidget#cardArea {background:transparent;border:none;}</string></property>
-         <widget class="QWidget" name="cardArea"/>
-        </widget></item>
-        <item><layout class="QHBoxLayout" name="batchActions" stretch="1,0,0">
-         <item><widget class="QLabel" name="saveStatus"><property name="wordWrap"><bool>true</bool></property></widget></item>
-         <item><widget class="QPushButton" name="loadBatchBtn"><property name="text"><string>Load batches</string></property></widget></item>
-         <item><widget class="QPushButton" name="saveBatchBtn"><property name="text"><string>Save batches</string></property></widget></item>
-        </layout></item>
+       <layout class="QVBoxLayout" name="batchLayout" stretch="0,0,1">
+        <property name="spacing">
+         <number>14</number>
+        </property>
+        <property name="leftMargin">
+         <number>26</number>
+        </property>
+        <property name="topMargin">
+         <number>26</number>
+        </property>
+        <property name="rightMargin">
+         <number>26</number>
+        </property>
+        <property name="bottomMargin">
+         <number>26</number>
+        </property>
+        <item>
+         <layout class="QHBoxLayout" name="batchHeader" stretch="1,0,0">
+          <item>
+           <widget class="QLabel" name="batchesTitle">
+            <property name="text">
+             <string>Batches</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="batchCount"/>
+          </item>
+          <item>
+           <widget class="QPushButton" name="addBatchBtn">
+            <property name="text">
+             <string>+ Add batch</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QScrollArea" name="batchScroll">
+          <property name="styleSheet">
+           <string>QScrollArea, QWidget#cardArea {background:transparent;border:none;}</string>
+          </property>
+          <property name="widgetResizable">
+           <bool>true</bool>
+          </property>
+          <widget class="QWidget" name="cardArea"/>
+         </widget>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="batchActions" stretch="1,0,0">
+          <item>
+           <widget class="QLabel" name="saveStatus">
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="loadBatchBtn">
+            <property name="text">
+             <string>Load batches</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="saveBatchBtn">
+            <property name="text">
+             <string>Save batches</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
        </layout>
       </widget>
       <widget class="QWidget" name="resourcesPage">
@@ -792,9 +842,29 @@ QListWidget::item:selected {
               </widget>
              </item>
              <item>
-              <layout class="QHBoxLayout" name="roomActions"><item><widget class="QPushButton" name="addRoomBtn"><property name="text"><string>Add</string></property></widget></item>
-<item><widget class="QPushButton" name="editRoomBtn"><property name="text"><string>Edit</string></property></widget></item>
-<item><widget class="QPushButton" name="removeRoomBtn"><property name="text"><string>Remove</string></property></widget></item></layout>
+              <layout class="QHBoxLayout" name="roomActions">
+               <item>
+                <widget class="QPushButton" name="addRoomBtn">
+                 <property name="text">
+                  <string>Add</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QPushButton" name="editRoomBtn">
+                 <property name="text">
+                  <string>Edit</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QPushButton" name="removeRoomBtn">
+                 <property name="text">
+                  <string>Remove</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
              </item>
             </layout>
            </widget>
@@ -849,9 +919,29 @@ QListWidget::item:selected {
               </widget>
              </item>
              <item>
-              <layout class="QHBoxLayout" name="staffActions"><item><widget class="QPushButton" name="addStaffBtn"><property name="text"><string>Add</string></property></widget></item>
-<item><widget class="QPushButton" name="editStaffBtn"><property name="text"><string>Edit</string></property></widget></item>
-<item><widget class="QPushButton" name="removeStaffBtn"><property name="text"><string>Remove</string></property></widget></item></layout>
+              <layout class="QHBoxLayout" name="staffActions">
+               <item>
+                <widget class="QPushButton" name="addStaffBtn">
+                 <property name="text">
+                  <string>Add</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QPushButton" name="editStaffBtn">
+                 <property name="text">
+                  <string>Edit</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QPushButton" name="removeStaffBtn">
+                 <property name="text">
+                  <string>Remove</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
              </item>
             </layout>
            </widget>
@@ -901,7 +991,6 @@ QListWidget::item:selected {
             </property>
            </widget>
           </item>
-
          </layout>
         </item>
         <item>
@@ -1089,7 +1178,9 @@ QListWidget::item:selected {
         </item>
         <item>
          <widget class="QLabel" name="dayHeading">
-          <property name="text"><string>Choose a highlighted day to see its exams.</string></property>
+          <property name="text">
+           <string>Choose a highlighted day to see its exams.</string>
+          </property>
          </widget>
         </item>
         <item>
@@ -1157,7 +1248,9 @@ QListWidget::item:selected {
            </item>
            <item>
             <widget class="QPushButton" name="filterElectivesBtn">
-             <property name="text"><string>Filter visible electives</string></property>
+             <property name="text">
+              <string>Filter visible electives</string>
+             </property>
             </widget>
            </item>
           </layout>
@@ -1165,11 +1258,19 @@ QListWidget::item:selected {
         </item>
         <item>
          <layout class="QHBoxLayout" name="calendarRow" stretch="4,5">
-          <item><widget class="QCalendarWidget" name="examCalendar"/></item>
-          <item><widget class="QListWidget" name="dayExams">
-           <property name="wordWrap"><bool>true</bool></property>
-           <property name="spacing"><number>4</number></property>
-          </widget></item>
+          <item>
+           <widget class="QCalendarWidget" name="examCalendar"/>
+          </item>
+          <item>
+           <widget class="QListWidget" name="dayExams">
+            <property name="spacing">
+             <number>4</number>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
          </layout>
         </item>
         <item>
@@ -1254,7 +1355,7 @@ QListWidget::item:selected {
           <item>
            <widget class="QLabel" name="settingsSubtitle">
             <property name="text">
-             <string></string>
+             <string/>
             </property>
            </widget>
           </item>
@@ -1834,8 +1935,15 @@ QListWidget::item:selected {
           </property>
           <item>
            <spacer name="settingsFooterSpacer">
-            <property name="orientation"><enum>Qt::Horizontal</enum></property>
-            <property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property>
+            <property name="orientation">
+             <enum>Qt::Orientation::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>0</width>
+              <height>0</height>
+             </size>
+            </property>
            </spacer>
           </item>
           <item>

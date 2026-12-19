@@ -22,6 +22,7 @@ qt_add_executable(ExamPlanner WIN32 MACOSX_BUNDLE
     src/examdates.cpp
     src/scheduler.cpp
     src/mostGaps.cpp
+    src/analyzer.cpp
 )
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/data")
 
