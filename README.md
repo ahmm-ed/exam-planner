@@ -1,42 +1,47 @@
-# ExamPlanner
+# NUST Exam Planner
 
-ExamPlanner schedules university exams for up to six batches. Built with C++ and Qt 6, the desktop app assigns rooms and invigilators, checks for conflicts, and exports filtered calendars.
+Create a single exam datesheet for up to six NUST batches. Exam Planner checks for clashes and assigns rooms and invigilators. You can then export a calendar for each batch.
 
-[**Download for Windows (64-bit, 14.3 MB)**](https://github.com/ahmm-ed/exam-planner/releases/download/v1.0.0/ExamPlanner-v1.0.0-Windows-x64.zip) | [Watch the 30-second demo](docs/demo.mp4) | [Build from source](#build-on-windows)
+[**Download for Windows (64-bit)**](https://github.com/ahmm-ed/exam-planner/releases/download/v1.0.0/ExamPlanner-v1.0.0-Windows-x64.zip) · [**Watch the 30-second demo**](docs/demo.mp4) · [Screenshots](#screenshots) · [Build from source](#build-from-source)
 
-![ExamPlanner demo showing batch selection, scheduling and calendar export](docs/demo.gif)
+[![Exam Planner schedules 20 exams for three batches and filters the calendar to seven BSCS exams](docs/demo.gif)](docs/demo.mp4)
 
-## Run on Windows
+NUST Exam Planner is an independent C++ and Qt 6 project. The demo uses sample data to show how exam scheduling works across three batches at NUST’s School of Electrical Engineering and Computer Science (SEECS).
 
-1. Download `ExamPlanner-v1.0.0-Windows-x64.zip` from **Assets** on the [Releases](https://github.com/ahmm-ed/exam-planner/releases) page. GitHub's **Source code** archives require a separate build.
-2. Right-click the ZIP and choose **Extract All**.
-3. Run `ExamPlanner.exe` from the extracted folder. Keep the DLLs and subfolders in place. The ZIP includes the Qt runtime and sample data.
+## Try the example
+
+Unzip the Windows download and run `ExamPlanner.exe` from the extracted folder. [Download the sample batches](https://github.com/ahmm-ed/exam-planner/raw/refs/heads/master/data/batches.json) and save the file as `batches.json`.
+
+1. Choose **Load batches** and open `batches.json`. It includes BSDS semester 2, BSCS semester 5 and BESE semester 1.
+2. Keep the default session times and preparation gaps. Leave Saturday and Sunday excluded.
+3. Set the exam period to **4–29 January 2027** and generate the datesheet. Select a highlighted date to see the time, room and invigilator for each paper.
+
+With the sample rooms and staff, you’ll get **20 exams across 8 days**. Leave only **BSCS-5** checked and export the calendar. The `.ics` file will contain all seven exams for that batch.
 
 ## Screenshots
 
-| Dashboard | Datesheet |
+| Setup | Scheduling rules |
 | :---: | :---: |
-| [![Selected batches and course counts](docs/screenshots/dashboard.png)](docs/screenshots/dashboard.png) | [![January exam calendar and room assignments](docs/screenshots/schedule.png)](docs/screenshots/schedule.png) |
-| **Schedule Analytics** | **Resources** |
-| [![Preparation gaps and same-day exam pairs](docs/screenshots/analytics.png)](docs/screenshots/analytics.png) | [![Classroom capacities and invigilator availability](docs/screenshots/resources.png)](docs/screenshots/resources.png) |
+| [![Batch sizes, core courses and electives](docs/screenshots/setup.png)](docs/screenshots/setup.png) | [![Session times, preparation gaps and daily limits](docs/screenshots/rules.png)](docs/screenshots/rules.png) |
+| **Datesheet** | **BSCS semester 5** |
+| [![January calendar with three exams on the first morning](docs/screenshots/schedule.png)](docs/screenshots/schedule.png) | [![Filtered datesheet with seven BSCS exams ready to export](docs/screenshots/filtered.png)](docs/screenshots/filtered.png) |
+
+[Course catalogue](docs/screenshots/catalogue.png) · [Elective enrolment](docs/screenshots/electives.png) · [Rooms and invigilators](docs/screenshots/resources.png) · [Schedule analytics](docs/screenshots/analytics.png)
 
 ## How scheduling works
 
-- [Credit-weighted scheduling](src/creditWeighted.cpp) gives longer breaks to core exams that need more preparation, when sessions allow. You set the target gaps by credit hours.
-- The [scheduler](src/scheduler.cpp) picks the smallest available room that fits the group and favors eligible invigilators with fewer duties.
-- Electives can share a session when enrollment records show no students take both exams.
+- The [credit-weighted scheduler](src/creditWeighted.cpp) tries to leave longer breaks before core papers that need more study time. A short exam period may leave too few days to meet every target.
+- Two electives in a batch can share a session only when you confirm that no students take both.
+- The [scheduler](src/scheduler.cpp) selects the smallest free room that fits the group and favours available invigilators with fewer duties.
+- [Analytics](src/analyzer.cpp) counts full days between consecutive exams in each batch, including separate electives. Filtering the calendar changes the export, but the figures still cover the full datesheet.
 
-The [analyzer](src/analyzer.cpp) counts exams, distinct exam dates and same-day pairs. It measures the shortest, longest and average breaks in full days between consecutive exams in each batch. Separate electives count too, so individual students may have different breaks.
+The [sample catalogue](data/courses.csv) covers BSCS, BSDS, BSAI, BESE and BEE. Check course offerings, enrolments and room capacities before using a generated datesheet.
 
-**Save Batches** stores your selection as JSON. Room and staff changes save automatically on your computer.
+## Build from source
 
-## Build on Windows
+You’ll need Qt 6.5 or later and CMake 3.19 or later. In Qt Creator, open `CMakeLists.txt`, select a desktop kit, then build and run the app.
 
-On 64-bit Windows 10 or 11, use [MSYS2](https://www.msys2.org/) with CMake 3.19 or later and Qt 6.5 or later.
-
-1. Clone or download the repository. In **MSYS2 UCRT64**, open the folder containing `CMakeLists.txt`.
-2. Run `pacman -Syu`. If the terminal closes, reopen UCRT64, run the update again and return to the project folder.
-3. Install the build tools and run the app.
+To build from the command line on Windows, open [MSYS2 UCRT64](https://www.msys2.org/) in the repository root and run the following commands.
 
 ```bash
 pacman -S --needed mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,qt6-base}
@@ -44,9 +49,3 @@ cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build/release --parallel 2
 ./build/release/ExamPlanner.exe
 ```
-
-To reopen ExamPlanner, run the last command from the project folder.
-
-## More examples
-
-[Six-batch test results](docs/screenshots/test-results.png) | [Invalid date range warning](docs/screenshots/invalid-dates.png)
