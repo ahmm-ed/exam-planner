@@ -98,7 +98,7 @@ struct Rules {
 
 vector<Date> generateDates(const Rules &rules);
 int getPreparationGap(const Course &course, const Rules &rules);
-void mostGaps(vector<Exam> &sessions, const Batch &batch, const Rules &rules);
+void creditWeighted(vector<Exam> &sessions, const Batch &batch, const Rules &rules);
 Schedule generateSchedule(vector<Batch> batches, const vector<Classroom> &rooms,
                           const vector<Invigilator> &staff, const Rules &rules);
 void validateSchedule(const Schedule &schedule, const vector<Batch> &batches, const Rules &rules);

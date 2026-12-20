@@ -1133,7 +1133,7 @@ QListWidget::item:selected {
                 <widget class="QComboBox" name="algorithmCombo">
                  <item>
                   <property name="text">
-                   <string>Most Gaps First</string>
+                   <string>Credit-Weighted Scheduling</string>
                   </property>
                  </item>
                 </widget>
