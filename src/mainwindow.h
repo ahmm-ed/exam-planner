@@ -49,6 +49,7 @@ private:
     void removeBatch(int index);
     void displaySelectedBatches(bool changed = false);
     void updateDashboard();
+    void updateAnalytics();
     void saveSelectedBatches();
     void loadSelectedBatches();
     void initializePlanner();

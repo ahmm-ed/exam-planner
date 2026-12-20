@@ -386,6 +386,33 @@ void MainWindow::updateDashboard()
     ui->generateBtn->setToolTip(reason);
 }
 
+void MainWindow::updateAnalytics()
+{
+    const ScheduleAnalytics analytics = analyzeSchedule(schedule);
+    ui->examCountValue->setNum(analytics.examCount);
+    ui->examDaysValue->setNum(analytics.examDays);
+    ui->sameDayValue->setNum(analytics.sameDayPairs);
+
+    if (analytics.gapCount > 0) {
+        ui->avgGapValue->setText(tr("%1 days").arg(analytics.avgPrepGap, 0, 'f', 1));
+        ui->minGapValue->setText(analytics.minPrepGap == 1 ? tr("1 day") : tr("%1 days").arg(analytics.minPrepGap));
+        ui->maxGapValue->setText(analytics.maxPrepGap == 1 ? tr("1 day") : tr("%1 days").arg(analytics.maxPrepGap));
+    } else {
+        ui->avgGapValue->setText(tr("N/A"));
+        ui->minGapValue->setText(tr("N/A"));
+        ui->maxGapValue->setText(tr("N/A"));
+    }
+
+    ui->analyticsCaption->setVisible(!schedule.exams.empty());
+    if (schedule.exams.empty())
+        ui->analyticsCaption->clear();
+    else if (analytics.gapCount == 0)
+        ui->analyticsCaption->setText(tr("Preparation gaps require at least two exams in the same batch."));
+    else
+        ui->analyticsCaption->setText(tr("These figures cover the full datesheet. Gaps count full days between consecutive exams in each batch, including separate electives."));
+}
+
+
 void MainWindow::saveSelectedBatches()
 {
     QString path=QFileDialog::getSaveFileName(this,tr("Save batches"),documents()+"/batches.json","JSON (*.json)");
@@ -515,6 +542,7 @@ void MainWindow::invalidateSchedule()
 {
     schedule.exams.clear();
     displaySchedule();
+    updateAnalytics();
 }
 
 void MainWindow::generate()
@@ -534,6 +562,7 @@ void MainWindow::generate()
         resourceStatus();
         ui->examCalendar->setSelectedDate(schedule.exams.front().date);
         displaySchedule();
+        updateAnalytics();
     } catch (const std::exception &error) {
         invalidateSchedule();
         QMessageBox::warning(this,tr("Scheduling failed"),textOf(error.what()));

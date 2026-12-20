@@ -68,9 +68,10 @@ struct ScheduleAnalytics {
     int examCount = 0;
     int examDays = 0;
     double avgPrepGap = 0.0;
-    double minPrepGap = 0;
+    int minPrepGap = 0;
     int maxPrepGap = 0;
     int sameDayPairs = 0;
+    int gapCount = 0;
 };
 constexpr int maxBatches = 6;
 constexpr int maxSlots = 2; // Morning and afternoon.

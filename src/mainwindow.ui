@@ -179,6 +179,11 @@ QListWidget::item:selected {
            <string>Settings</string>
           </property>
          </item>
+         <item>
+          <property name="text">
+           <string>Analytics</string>
+          </property>
+         </item>
         </widget>
        </item>
       </layout>
@@ -193,7 +198,7 @@ QListWidget::item:selected {
 }</string>
       </property>
       <property name="currentIndex">
-       <number>4</number>
+       <number>6</number>
       </property>
       <widget class="QWidget" name="dashboardPage">
        <layout class="QVBoxLayout" name="element10" stretch="0,0,1">
@@ -779,7 +784,7 @@ QListWidget::item:selected {
           <item>
            <widget class="QLabel" name="resourcesSubtitle">
             <property name="text">
-             <string>Select a row to edit it. Saved changes are available next time you open ExamPlanner.</string>
+             <string/>
             </property>
            </widget>
           </item>
@@ -1957,6 +1962,170 @@ QListWidget::item:selected {
            </widget>
           </item>
          </layout>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="analyticsPage">
+       <property name="styleSheet">
+        <string notr="true">QFrame[objectName$=&quot;Card&quot;] QLabel[objectName$=&quot;Title&quot;] {color:#526680;font:14px &quot;Segoe UI&quot;;}
+QLabel#examCountValue, QLabel#examDaysValue {color:#2563eb;}
+QLabel#avgGapValue, QLabel#minGapValue, QLabel#maxGapValue {color:#087c74;}
+QLabel#sameDayValue {color:#7945be;}</string>
+       </property>
+       <layout class="QGridLayout" name="analyticsLayout" rowstretch="0,0,0,0,0,1" columnstretch="1,1">
+        <property name="leftMargin"><number>26</number></property>
+        <property name="topMargin"><number>26</number></property>
+        <property name="rightMargin"><number>26</number></property>
+        <property name="bottomMargin"><number>26</number></property>
+        <property name="spacing"><number>16</number></property>
+        <item row="0" column="0" colspan="2">
+         <widget class="QLabel" name="analyticsTitle">
+          <property name="text"><string>Schedule Analytics</string></property>
+         </widget>
+        </item>
+        <item row="1" column="0">
+         <widget class="QFrame" name="examCountCard">
+          <layout class="QVBoxLayout" name="examCountLayout">
+           <property name="spacing"><number>7</number></property>
+           <property name="leftMargin"><number>18</number></property>
+           <property name="topMargin"><number>18</number></property>
+           <property name="rightMargin"><number>18</number></property>
+           <property name="bottomMargin"><number>18</number></property>
+           <item>
+            <widget class="QLabel" name="examCountTitle">
+             <property name="text"><string>Total Examinations</string></property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="examCountValue">
+             <property name="toolTip"><string>Total number of examinations in the generated schedule.</string></property>
+             <property name="text"><string>0</string></property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item row="1" column="1">
+         <widget class="QFrame" name="examDaysCard">
+          <layout class="QVBoxLayout" name="examDaysLayout">
+           <property name="spacing"><number>7</number></property>
+           <property name="leftMargin"><number>18</number></property>
+           <property name="topMargin"><number>18</number></property>
+           <property name="rightMargin"><number>18</number></property>
+           <property name="bottomMargin"><number>18</number></property>
+           <item>
+            <widget class="QLabel" name="examDaysTitle">
+             <property name="text"><string>Examination Days</string></property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="examDaysValue">
+             <property name="toolTip"><string>Number of distinct dates with at least one exam.</string></property>
+             <property name="text"><string>0</string></property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item row="2" column="0">
+         <widget class="QFrame" name="avgGapCard">
+          <layout class="QVBoxLayout" name="avgGapLayout">
+           <property name="spacing"><number>7</number></property>
+           <property name="leftMargin"><number>18</number></property>
+           <property name="topMargin"><number>18</number></property>
+           <property name="rightMargin"><number>18</number></property>
+           <property name="bottomMargin"><number>18</number></property>
+           <item>
+            <widget class="QLabel" name="avgGapTitle">
+             <property name="text"><string>Average Preparation Gap</string></property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="avgGapValue">
+             <property name="toolTip"><string>Mean number of full days between consecutive exams within a batch.</string></property>
+             <property name="text"><string>N/A</string></property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item row="2" column="1">
+         <widget class="QFrame" name="minGapCard">
+          <layout class="QVBoxLayout" name="minGapLayout">
+           <property name="spacing"><number>7</number></property>
+           <property name="leftMargin"><number>18</number></property>
+           <property name="topMargin"><number>18</number></property>
+           <property name="rightMargin"><number>18</number></property>
+           <property name="bottomMargin"><number>18</number></property>
+           <item>
+            <widget class="QLabel" name="minGapTitle">
+             <property name="text"><string>Minimum Preparation Gap</string></property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="minGapValue">
+             <property name="toolTip"><string>Shortest preparation gap across all batches.</string></property>
+             <property name="text"><string>N/A</string></property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item row="3" column="0">
+         <widget class="QFrame" name="maxGapCard">
+          <layout class="QVBoxLayout" name="maxGapLayout">
+           <property name="spacing"><number>7</number></property>
+           <property name="leftMargin"><number>18</number></property>
+           <property name="topMargin"><number>18</number></property>
+           <property name="rightMargin"><number>18</number></property>
+           <property name="bottomMargin"><number>18</number></property>
+           <item>
+            <widget class="QLabel" name="maxGapTitle">
+             <property name="text"><string>Maximum Preparation Gap</string></property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="maxGapValue">
+             <property name="toolTip"><string>Longest preparation gap across all batches.</string></property>
+             <property name="text"><string>N/A</string></property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item row="3" column="1">
+         <widget class="QFrame" name="sameDayCard">
+          <layout class="QVBoxLayout" name="sameDayLayout">
+           <property name="spacing"><number>7</number></property>
+           <property name="leftMargin"><number>18</number></property>
+           <property name="topMargin"><number>18</number></property>
+           <property name="rightMargin"><number>18</number></property>
+           <property name="bottomMargin"><number>18</number></property>
+           <item>
+            <widget class="QLabel" name="sameDayTitle">
+             <property name="text"><string>Same-Day Pairs</string></property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="sameDayValue">
+             <property name="toolTip"><string>Pairs of exams in the same batch on the same date, including separate electives.</string></property>
+             <property name="text"><string>0</string></property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item row="4" column="0" colspan="2">
+         <widget class="QLabel" name="analyticsCaption">
+          <property name="text"><string/></property>
+          <property name="wordWrap"><bool>true</bool></property>
+         </widget>
+        </item>
+        <item row="5" column="0" colspan="2">
+         <spacer name="analyticsFooterSpacer">
+          <property name="orientation"><enum>Qt::Orientation::Vertical</enum></property>
+          <property name="sizeHint" stdset="0"><size><width>20</width><height>10</height></size></property>
+         </spacer>
         </item>
        </layout>
       </widget>
