@@ -176,7 +176,7 @@ void validateSchedule(const Schedule &schedule, const vector<Batch> &batches, co
         if (entry.second) throw runtime_error("Missing examination for " + entry.first.first);
 }
 
-// Explore each day on a copy. Most Gaps First selects a subset of these
+// Explore each day on a copy. Credit-Weighted Scheduling selects a subset of these
 // sessions, so this pass must not reserve real rooms or count real duties.
 static vector<Exam> freeSessions(const Batch &batch, const vector<Date> &dates,
                                  const map<Date,Day> &bookings, const map<string,int> &totals,
@@ -235,7 +235,7 @@ Schedule generateSchedule(vector<Batch> batches, const vector<Classroom> &rooms,
                 (c.type=="Elective" ? electives : core.courses).push_back(c);
             auto candidates=freeSessions(b,dates,bookings,totals,rooms,staff,rules);
             if (candidates.size() < core.courses.size()) { failed=b.batchID; break; }
-            mostGaps(candidates,core,rules);
+            creditWeighted(candidates,core,rules);
             for (auto exam : candidates) {
                 auto &day = bookings[exam.date];
                 // Rebalance duties using only confirmed exams.

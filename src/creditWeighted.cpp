@@ -10,7 +10,7 @@ int getPreparationGap(const Course &course, const Rules &rules)
 
 // Choose a chronological subsequence of the feasible sessions. Reserve enough
 // later sessions for every remaining course, even in a short examination period.
-void mostGaps(vector<Exam> &sessions, const Batch &batch, const Rules &rules)
+void creditWeighted(vector<Exam> &sessions, const Batch &batch, const Rules &rules)
 {
     // The caller must offer at least one available session per course.
     if (sessions.size() < batch.courses.size())
