@@ -403,13 +403,10 @@ void MainWindow::updateAnalytics()
         ui->maxGapValue->setText(tr("N/A"));
     }
 
-    ui->analyticsCaption->setVisible(!schedule.exams.empty());
-    if (schedule.exams.empty())
-        ui->analyticsCaption->clear();
-    else if (analytics.gapCount == 0)
+    const bool showGapHint = !schedule.exams.empty() && analytics.gapCount == 0;
+    ui->analyticsCaption->setVisible(showGapHint);
+    if (showGapHint)
         ui->analyticsCaption->setText(tr("Preparation gaps require at least two exams in the same batch."));
-    else
-        ui->analyticsCaption->setText(tr("These figures cover the full datesheet. Gaps count full days between consecutive exams in each batch, including separate electives."));
 }
 
 
