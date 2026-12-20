@@ -51,6 +51,7 @@ MainWindow::MainWindow(QWidget *parent, const QString &resourceFile)
         &MainWindow::displayCourses);
     ui->sidebar->setCurrentRow(0);
     ui->pages->setCurrentIndex(0);
+    ui->dayExams->viewport()->installEventFilter(this);
     connect(ui->createBatchBtn, &QPushButton::clicked, this, [this] {
         ui->sidebar->setCurrentRow(2);
         editBatch();
@@ -596,10 +597,9 @@ void MainWindow::displaySchedule()
         ++count;
         calendar->setDateTextFormat(e.date,highlight);
         if (e.date!=calendar->selectedDate()) continue;
-        const auto times=sessionTimes(e);
-        ui->dayExams->addItem(tr("%1 – %2   %3   •   %4 CH\n%5   %6\nRoom %7   •   %8   •   %9 students")
-            .arg(times[0],times[1],textOf(e.batchID),QString::number(e.course.creditHours),
-                 textOf(e.course.code),textOf(e.course.name),textOf(e.room.roomID),textOf(e.invigilator.name),QString::number(e.students)));
+        addExamCard(e);
+
+
     }
     ui->dayHeading->setText(calendar->selectedDate().toString("dddd, d MMMM yyyy"));
     if (!ui->dayExams->count())
@@ -607,6 +607,79 @@ void MainWindow::displaySchedule()
                                     : tr("No exams to display."));
     ui->examStatus->setText(needsRegeneration ? tr("Inputs changed. Regenerate the datesheet.") : tr("%1 of %2 exams included in export").arg(count).arg(schedule.exams.size()));
     ui->exportBtn->setEnabled(count>0);
+}
+void MainWindow::addExamCard(const Exam& exam)
+{
+    QWidget* card = new QWidget();
+    QVBoxLayout* layout = new QVBoxLayout(card);
+    // The list stylesheet's item padding already spaces the card from its border.
+    layout->setContentsMargins(0, 0, 0, 0);
+    QLabel* courseName = new QLabel(textOf(exam.course.name));
+    courseName->setStyleSheet("font-weight: bold; font-size: 17px; color: #102340;");
+    courseName->setWordWrap(true);
+    layout->addWidget(courseName);
+
+    // Course code followed by a small pill naming the batch.
+    QHBoxLayout* subtitle = new QHBoxLayout();
+    QLabel* courseCode = new QLabel(textOf(exam.course.code));
+    courseCode->setStyleSheet("font-size: 13px; color: #64748B;");
+    subtitle->addWidget(courseCode);
+    QLabel* batch = new QLabel(textOf(exam.batchID));
+    batch->setStyleSheet("background: #EEF2F7; color: #475569; font-size: 12px;"
+                         "border-radius: 8px; padding: 1px 8px;");
+    subtitle->addWidget(batch);
+    subtitle->addStretch();
+    layout->addLayout(subtitle);
+    layout->addSpacing(8);
+
+    // Details: small grey labels over semi-bold values, kept to the left.
+    QGridLayout* grid = new QGridLayout();
+    grid->setHorizontalSpacing(32);
+    grid->setVerticalSpacing(2);
+    const QStringList labels{"Time", "Room", "Invigilator", "Students"};
+    const QStringList values{textOf(exam.slot.Time), textOf(exam.room.roomID), textOf(exam.invigilator.name),
+                             QString::number(exam.students)};
+    for (int column=0; column<labels.size(); ++column) {
+        QLabel* label = new QLabel(labels[column]);
+        label->setStyleSheet("font-size: 12px; color: #64748B;");
+        grid->addWidget(label, 0, column);
+        QLabel* value = new QLabel(values[column]);
+        value->setStyleSheet("font-weight: 600; color: #182941;");
+        grid->addWidget(value, 1, column);
+    }
+    grid->setColumnStretch(labels.size(), 1);
+
+    layout->addLayout(grid);
+
+    QListWidgetItem* item = new QListWidgetItem(ui->dayExams);
+    ui->dayExams->setItemWidget(item, card);
+    fitExamCards();
+}
+
+// Size each card for the list's current width so wrapped course names are
+// not clipped, rather than using a width-less sizeHint().
+void MainWindow::fitExamCards()
+{
+    // Qt places an item widget inside the item's padding (12px) and border (1px)
+    // from the list stylesheet, so the card is that much smaller on every side.
+    const int inset=13;
+    const int width=ui->dayExams->viewport()->width();
+    for (int i=0; i<ui->dayExams->count(); ++i) {
+        auto *item=ui->dayExams->item(i);
+        auto *card=ui->dayExams->itemWidget(item);
+        if (!card) continue;
+        card->ensurePolished();
+        int height=card->hasHeightForWidth() ? card->heightForWidth(width-2*inset) : -1;
+        if (height<0) height=card->sizeHint().height();
+        item->setSizeHint(QSize(width, height+2*inset));
+    }
+}
+
+bool MainWindow::eventFilter(QObject *watched, QEvent *event)
+{
+    if (watched==ui->dayExams->viewport() && event->type()==QEvent::Resize)
+        fitExamCards();
+    return QMainWindow::eventFilter(watched, event);
 }
 
 // Escape iCalendar text and fold long lines without splitting UTF-8 characters.
