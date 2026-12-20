@@ -151,7 +151,7 @@ void validateSchedule(const Schedule &schedule, const vector<Batch> &batches, co
         const Batch &batch=*byID.at(exam.batchID);
         // Validate the finished schedule independently of how the algorithm built it.
         // Each booking is recorded once. A failed insertion means a double booking.
-        const string context = exam.batchID + " " + exam.course.code + ": ";
+        const string context = exam.batchID + " " + exam.course.name + ": ";
         if (exam.date < rules.start || exam.date > rules.end ||
             (rules.excludeSaturday && exam.date.dayOfWeek()==Qt::Saturday) ||
             (rules.excludeSunday && exam.date.dayOfWeek()==Qt::Sunday))
@@ -214,9 +214,9 @@ Schedule generateSchedule(vector<Batch> batches, const vector<Classroom> &rooms,
         if (b.courses.empty()) throw runtime_error("No courses selected for " + b.batchID);
         for (const auto &c : b.courses) {
             const int students=getExamStudentCount(b,c);
-            if (students<1 || students>b.studentCount) throw runtime_error("Invalid enrollment: "+c.code);
+            if (students<1 || students>b.studentCount) throw runtime_error("Invalid enrollment: "+c.name);
             if (none_of(rooms.begin(),rooms.end(),[&](const Classroom &r){return r.capacity>=students;}))
-                throw runtime_error("No single room fits " + b.batchID + " " + c.code + ".");
+                throw runtime_error("No single room fits " + b.batchID + " " + c.name + ".");
         }
     }
 

@@ -5,7 +5,7 @@
 namespace {
 QString text(const string &s) { return QString::fromStdString(s); }
 QString description(const Course &c) {
-    return text(c.code+"   "+c.name)+QString("   ·   %1 CH").arg(c.creditHours);
+    return text(c.name)+QString("   ·   %1 CH").arg(c.creditHours);
 }
 QTableWidget *courseTable(const QString &name, const QStringList &headers) {
     auto *table = new QTableWidget(0, headers.size());
@@ -25,7 +25,7 @@ QTableWidget *courseTable(const QString &name, const QStringList &headers) {
 QPushButton *action(QTableWidget *table, const Course &c, const QString &verb) {
     int row=table->rowCount();
     table->insertRow(row);
-    auto *item=new QTableWidgetItem(text(c.name)+"\n"+text(c.code)+QString("  ·  %1 CH").arg(c.creditHours));
+    auto *item=new QTableWidgetItem(text(c.name)+"\n"+QString("%1 CH").arg(c.creditHours));
     item->setToolTip(description(c));
     item->setData(Qt::UserRole,text(c.code));
     table->setItem(row,0,item);
@@ -45,7 +45,7 @@ BatchDialog::BatchDialog(const vector<Course>& catalogue, const vector<Batch>& b
     setWindowTitle(editing ? tr("Edit batch") : tr("Add batch"));
     resize(920,575);
     setMinimumSize(760,490);
-    setStyleSheet("QDialog {background:#f1f5f9;} QTabWidget::pane {background:white;border:1px solid #dce4ef;}"
+    setStyleSheet("QTabWidget::pane {background:white;border:1px solid #dce4ef;}"
                   "QTabBar::tab {padding:10px 18px;background:#e2e8f0;} QTabBar::tab:selected {background:white;color:#174db7;}"
                   "QTableWidget QPushButton {background:#ebf2ff;color:#174db7;padding:5px;margin:6px;}"
                   "QTableWidget QPushButton:hover {background:#d3e4ff;} QPushButton:focus {border:2px solid #0e3766;}"
@@ -98,7 +98,7 @@ BatchDialog::BatchDialog(const vector<Course>& catalogue, const vector<Batch>& b
         degree->setEnabled(false);
         semester->setEnabled(false);
     }
-    form->addWidget(new QLabel(tr("Core courses   ·   Included automatically")));
+    form->addWidget(new QLabel(tr("Core courses")));
     core=new QListWidget;
     core->setSelectionMode(QAbstractItemView::NoSelection);
     form->addWidget(core,1);
@@ -113,7 +113,7 @@ BatchDialog::BatchDialog(const vector<Course>& catalogue, const vector<Batch>& b
     search=new QLineEdit;
     search->setObjectName("electiveSearch");
     search->setClearButtonEnabled(true);
-    search->setPlaceholderText(tr("Search available electives by name or code"));
+    search->setPlaceholderText(tr("Search available electives"));
     body->addWidget(search);
     auto *columns=new QHBoxLayout;
     body->addLayout(columns,1);
@@ -136,6 +136,7 @@ BatchDialog::BatchDialog(const vector<Course>& catalogue, const vector<Batch>& b
     hint->setWordWrap(true);
     overlapLayout->addWidget(hint);
     pairs=new QListWidget;
+    pairs->setWordWrap(true);
     pairs->setObjectName("overlapPairs");
     overlapLayout->addWidget(pairs);
     connect(pairs,&QListWidget::itemChanged,this,[this](QListWidgetItem *item){
@@ -157,6 +158,19 @@ BatchDialog::BatchDialog(const vector<Course>& catalogue, const vector<Batch>& b
     message=new QLabel;
     message->setWordWrap(true);
     message->setStyleSheet("color:#a02727;");
+    if (editing && !electivesFirst) {
+        auto *remove=new QPushButton(tr("Delete batch"));
+        remove->setObjectName("deleteBatch");
+        remove->setAutoDefault(false);
+        remove->setStyleSheet("QPushButton {background:white;color:#b42318;} QPushButton:hover {background:#ffeded;}");
+        footer->addWidget(remove);
+        connect(remove,&QPushButton::clicked,this,[this] {
+            if (QMessageBox::question(this,tr("Delete batch"),
+                tr("Delete %1 and its elective selections?").arg(text(draft.batchID)),
+                QMessageBox::Yes|QMessageBox::No,QMessageBox::No)==QMessageBox::Yes)
+                done(DeleteBatch);
+        });
+    }
     footer->addWidget(message,1);
     auto *cancel=new QPushButton(tr("Cancel"));
     cancel->setStyleSheet("background:#e2e8f0;color:#223955;");
@@ -224,10 +238,12 @@ void BatchDialog::populate()
 void BatchDialog::filter()
 {
     int count=0;
+    const QString query=search->text().trimmed();
     for (int i=0;i<available->rowCount();++i) {
         const auto *item=available->item(i,0);
-        bool visible=!draft.groups.count(item->data(Qt::UserRole).toString().toStdString())
-            && item->text().contains(search->text().trimmed(),Qt::CaseInsensitive);
+        const QString code=item->data(Qt::UserRole).toString();
+        bool visible=!draft.groups.count(code.toStdString())
+            && (item->text().contains(query,Qt::CaseInsensitive) || code.contains(query,Qt::CaseInsensitive));
         available->setRowHidden(i,!visible);
         count+=visible;
     }
@@ -249,7 +265,7 @@ void BatchDialog::refreshSelection()
         auto *count=new QSpinBox;
         count->setButtonSymbols(QAbstractSpinBox::NoButtons);
         count->setRange(1,maxStudents);
-        count->setAccessibleName(tr("Students in %1").arg(text(c.code)));
+        count->setAccessibleName(tr("Students in %1").arg(text(c.name)));
         count->setValue(draft.groups.at(c.code).students);
         selected->setCellWidget(row,1,count);
         connect(count,&QSpinBox::valueChanged,this,[this,code=c.code](int n){
@@ -273,10 +289,12 @@ void BatchDialog::buildPairs()
 {
     const QSignalBlocker guard(pairs);
     pairs->clear();
+    map<string,string> names;
+    for (const auto &course : options) names[course.code]=course.name;
     for (const auto &[a,group] : draft.groups) {
         for (const auto &[b,other] : draft.groups) {
             if (a>=b) continue;
-            auto *item=new QListWidgetItem(text(a+"  +  "+b),pairs);
+            auto *item=new QListWidgetItem(text(names.at(a)+"  +  "+names.at(b)),pairs);
             item->setData(Qt::UserRole,text(a));
             item->setData(Qt::UserRole+1,text(b));
             item->setCheckState(group.disjoint.count(b) ? Qt::Unchecked : Qt::Checked);
@@ -287,10 +305,10 @@ void BatchDialog::buildPairs()
 void BatchDialog::validateAndApply()
 {
     if (!editing && isDuplicateBatch(batches,draft.degree,draft.semester)) {
-        message->setText(tr("This batch already exists. Edit it on the Batches page."));
+        message->setText(tr("This batch already exists. Edit it in Setup."));
         return;
     }
-    const auto error=enrollmentError(draft.groups,draft.studentCount);
+    const auto error=enrollmentError(draft.groups,draft.studentCount,options);
     if (!error.empty()) {
         message->setText(text(error));
         return;

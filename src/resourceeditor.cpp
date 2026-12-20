@@ -126,7 +126,7 @@ void MainWindow::editResource(bool room, bool adding)
         auto *hint=new QLabel;
         auto showLimit=[this,hint,&number,&available] {
             int limit=available.isChecked() ? std::min(number.value(),ui->dailyDuties->value()) : 0;
-            hint->setText(tr("Effective daily limit: %1  (Settings limit: %2)")
+            hint->setText(tr("Effective daily limit: %1  (Scheduling Rules limit: %2)")
                           .arg(limit).arg(ui->dailyDuties->value()));
         };
         connect(&number,&QSpinBox::valueChanged,&dialog,showLimit);
@@ -212,7 +212,7 @@ bool MainWindow::applyResources(const Resources &edited, const QString &feedback
     }
     resources=edited;
     refreshResources();
-    updateDashboard();
+    updateSetup();
     needsRegeneration=needsRegeneration || !schedule.exams.empty();
     invalidateSchedule();
     resourceStatus(feedback);

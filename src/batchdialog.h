@@ -13,6 +13,7 @@ class QTableWidget;
 
 class BatchDialog : public QDialog {
 public:
+    static constexpr int DeleteBatch = QDialog::Accepted + 1;
     static constexpr int maxStudents = 500;
     BatchDialog(const vector<Course>& catalogue, const vector<Batch>& batches,
                 int index, bool electivesFirst, QWidget *parent);

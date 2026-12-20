@@ -46,12 +46,13 @@ private:
     set<pair<string,string>> hiddenElectives;
     void filterElectives();
     void editBatch(int index = -1, bool electivesFirst = false);
-    void removeBatch(int index);
+
     void displaySelectedBatches(bool changed = false);
-    void updateDashboard();
+    void updateSetup();
     void updateAnalytics();
     void saveSelectedBatches();
     void loadSelectedBatches();
+    void initializeNavigation();
     void initializePlanner();
     void invalidateSchedule();
     void generate();
