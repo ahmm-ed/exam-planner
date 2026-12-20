@@ -2,7 +2,7 @@
 
 ExamPlanner schedules university exams for up to six batches. Built with C++ and Qt 6, the desktop app assigns rooms and invigilators, checks for conflicts, and exports filtered calendars.
 
-[**Windows download (64-bit)**](https://github.com/ahmm-ed/exam-planner/releases) | [Watch the 30-second demo](docs/demo.mp4) | [Build from source](#build-on-windows)
+[**Download for Windows (64-bit, 14.3 MB)**](https://github.com/ahmm-ed/exam-planner/releases/download/v1.0.0/ExamPlanner-v1.0.0-Windows-x64.zip) | [Watch the 30-second demo](docs/demo.mp4) | [Build from source](#build-on-windows)
 
 ![ExamPlanner demo showing batch selection, scheduling and calendar export](docs/demo.gif)
 
