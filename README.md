@@ -19,7 +19,13 @@ ExamPlanner schedules university exams for up to six batches. Built with C++ and
 3. Open **Analytics** to check the result. With the default settings and resources, the three batches should have **20 exams across 8 days**.
 4. Back in **Datesheet**, choose your batches and electives, then click **Export .ics**.
 
-![Generated examination timetable in ExamPlanner](docs/screenshots/schedule.png)
+## Screenshots
+
+| Dashboard | Datesheet |
+| :---: | :---: |
+| [![Selected batches and course counts](docs/screenshots/dashboard.png)](docs/screenshots/dashboard.png) | [![January exam calendar and room assignments](docs/screenshots/schedule.png)](docs/screenshots/schedule.png) |
+| **Schedule Analytics** | **Resources** |
+| [![Preparation gaps and same-day exam pairs](docs/screenshots/analytics.png)](docs/screenshots/analytics.png) | [![Classroom capacities and invigilator availability](docs/screenshots/resources.png)](docs/screenshots/resources.png) |
 
 ## How scheduling works
 
