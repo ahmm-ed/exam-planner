@@ -56,6 +56,9 @@ private:
     void invalidateSchedule();
     void generate();
     void displaySchedule();
+    void addExamCard(const Exam& exam);
+    void fitExamCards();
+    bool eventFilter(QObject *watched, QEvent *event) override;
     void exportICS();
     void settings(bool save);
     bool validTimes() const;
