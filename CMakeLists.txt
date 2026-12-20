@@ -24,11 +24,6 @@ qt_add_executable(ExamPlanner WIN32 MACOSX_BUNDLE
     src/creditWeighted.cpp
     src/analyzer.cpp
 )
-qt_add_resources(ExamPlanner "controls"
-    PREFIX "/"
-    BASE "src"
-    FILES src/icons/check.xpm
-)
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/data")
 
 foreach(csv courses classrooms invigilators)
