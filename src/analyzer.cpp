@@ -9,7 +9,6 @@ ScheduleAnalytics analyzeSchedule(const Schedule& schedule){
   map<string, vector<Date>> batchDates;
   bool firstGap = true;
   int totalGap = 0;
-  int gapCount = 0;
 
   for (int i = 0; i<schedule.exams.size();i++){
     dates.insert(schedule.exams[i].date);
@@ -28,12 +27,12 @@ ScheduleAnalytics analyzeSchedule(const Schedule& schedule){
         analytics.minPrepGap = gap;
         firstGap = false;
       }
-      gapCount++;
+      analytics.gapCount++;
       totalGap += gap;
     }
   }
-  if (gapCount>0) {
-    analytics.avgPrepGap = static_cast<double>(totalGap) / gapCount;
+  if (analytics.gapCount > 0) {
+    analytics.avgPrepGap = static_cast<double>(totalGap) / analytics.gapCount;
   }
   analytics.examDays = dates.size();
   analytics.examCount = schedule.exams.size();

@@ -75,9 +75,8 @@ void MainWindow::resourceStatus(const QString &feedback)
         lines << tr("Make at least one invigilator available to generate exams.");
     else if (needsRegeneration)
         lines << tr("Regenerate the datesheet before exporting.");
-    else if (feedback.isEmpty())
-        lines << tr("Choose Add or select a row to edit or remove it. Changes are saved on this computer.");
     ui->resourcesSubtitle->setText(lines.join("  "));
+    ui->resourcesSubtitle->setVisible(!lines.isEmpty());
 }
 
 void MainWindow::editResource(bool room, bool adding)
