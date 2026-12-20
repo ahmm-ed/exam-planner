@@ -12,13 +12,6 @@ ExamPlanner schedules university exams for up to six batches. Built with C++ and
 2. Right-click the ZIP and choose **Extract All**.
 3. Run `ExamPlanner.exe` from the extracted folder. Keep the DLLs and subfolders in place. The ZIP includes the Qt runtime and sample data.
 
-## Try the sample
-
-1. Open **Batches → Load batches** and select [data/batches.json](data/batches.json) from the extracted folder or source repository.
-2. In **Datesheet**, select **4–29 January 2027** and click **Generate datesheet**.
-3. Open **Analytics** to check the result. With the default settings and resources, the three batches should have **20 exams across 8 days**.
-4. Back in **Datesheet**, choose your batches and electives, then click **Export .ics**.
-
 ## Screenshots
 
 | Dashboard | Datesheet |
