@@ -21,7 +21,7 @@
   </property>
   <property name="styleSheet">
    <string>
-QCheckBox::indicator {width:14px;height:14px;border:1px solid #8595aa;border-radius:4px;background:white;} QCheckBox::indicator:checked {background:#2563eb;border:1px solid #2563eb;image:url(:/icons/check.xpm);} QWidget {font:14px &quot;Segoe UI&quot;;color:#182941;}
+QWidget {font:14px &quot;Segoe UI&quot;;color:#182941;}
 QFrame#rail {background:#0f172a;border:0;}
 QLabel#brand {font:700 23px &quot;Segoe UI&quot;;color:white;padding:20px 8px;}
 
