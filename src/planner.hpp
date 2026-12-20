@@ -105,5 +105,5 @@ void validateSchedule(const Schedule &schedule, const vector<Batch> &batches, co
 
 int getExamStudentCount(const Batch &batch, const Course &course);
 bool hasStudentConflict(const Batch &batch, const Course &a, const Course &b);
-string enrollmentError(const map<string, ElectiveGroup> &groups, int batchSize);
+string enrollmentError(const map<string, ElectiveGroup> &groups, int batchSize, const vector<Course> &courses = {});
 ScheduleAnalytics analyzeSchedule(const Schedule& schedule);
