@@ -27,6 +27,7 @@ struct Course {
 struct ElectiveGroup {
     int students = 0;
     set<string> disjoint; // Codes of courses sharing no students with this one.
+    set<string> shared; // Confirmed overlaps. Unanswered pairs remain uncertain.
 };
 
 struct Batch {
@@ -50,13 +51,18 @@ struct Invigilator {
     bool isAvailable = true;
 };
 
+struct RoomAssignment {
+    Classroom room;
+    Invigilator invigilator;
+    int students;
+};
+
 struct Exam {
     Course course;
     string batchID;
     Date date;
     TimeSlot slot;
-    Classroom room;
-    Invigilator invigilator;
+    vector<RoomAssignment> assignments;
     int students = 0;
 };
 
@@ -88,12 +94,15 @@ vector<Course> getElectives(const vector<Course>& courses, string degree, int se
 
 bool isDuplicateBatch(const vector<Batch>& batches, string degree, int semester);
 
+enum class SchedulingMethod { CreditBasedSpacing, HighestCreditFirst, EvenlySpaced };
+
 // A snapshot of the settings used for one scheduling run.
 struct Rules {
     QDate start, end;
     bool excludeSaturday, excludeSunday;
     int examsPerDay, dutiesPerDay;
     array<int, 5> gaps;
+    SchedulingMethod method = SchedulingMethod::CreditBasedSpacing;
 };
 
 vector<Date> generateDates(const Rules &rules);
