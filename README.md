@@ -2,7 +2,7 @@
 
 Plan exams for up to six batches in one datesheet. Exam Planner assigns rooms and invigilators, checks scheduling constraints and exports the full timetable as a calendar file. This is an independent C++ and Qt 6 desktop project.
 
-[**Download for Windows**](#download) · [**View full-size GIF**](https://raw.githubusercontent.com/ahmm-ed/exam-planner/master/docs/exam-planner-v2.gif) · [**Download MP4**](docs/demo.mp4?raw=true) · [Screenshots](#screenshots) · [Build from source](#build-from-source)
+[**Download for Windows**](#download) · [Screenshots](#screenshots) · [Build from source](#build-from-source)
 
 ![Exam Planner demo showing 12 exams across six days and a 100-student exam split between two rooms](docs/exam-planner-v2.gif)
 
