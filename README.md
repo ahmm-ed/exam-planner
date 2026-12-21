@@ -3,7 +3,7 @@
 [![Latest release](https://img.shields.io/github/v/release/ahmm-ed/exam-planner?label=latest%20release)](https://github.com/ahmm-ed/exam-planner/releases/latest)
 [![Qt 6](https://img.shields.io/badge/Qt-6-41CD52)](https://doc.qt.io/qt-6/)
 
-NUST Exam Planner is a Windows app for planning exams at NUST SEECS. Create one datesheet (exam timetable) for up to six batches across BSCS, BSDS, BSAI, BESE and BEE using the built-in [course catalogue](data/courses.csv).
+NUST Exam Planner is a Windows app for planning exams at SEECS. Create one datesheet (exam timetable) for up to six batches across BSCS, BSDS, BSAI, BESE and BEE using the built-in [course catalogue](data/courses.csv).
 
 [**Download for Windows**](https://github.com/ahmm-ed/exam-planner/releases/latest) · [How it works](#how-it-works) · [Build from source](#build-from-source)
 
