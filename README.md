@@ -1,13 +1,13 @@
-# Exam Planner
+# NUST Exam Planner
 
 [![Latest release](https://img.shields.io/github/v/release/ahmm-ed/exam-planner?label=latest%20release)](https://github.com/ahmm-ed/exam-planner/releases/latest)
 [![Qt 6](https://img.shields.io/badge/Qt-6-41CD52)](https://doc.qt.io/qt-6/)
 
-Exam Planner is a Windows app for NUST SEECS that lets you create a single datesheet (exam timetable) for up to six batches.
+NUST Exam Planner is a Windows app for planning exams at NUST SEECS. Create one datesheet (exam timetable) for up to six batches across BSCS, BSDS, BSAI, BESE and BEE using the built-in [course catalogue](data/courses.csv).
 
 [**Download for Windows**](https://github.com/ahmm-ed/exam-planner/releases/latest) · [How it works](#how-it-works) · [Build from source](#build-from-source)
 
-![Exam Planner schedules 12 exams across six days and splits a 100-student exam between two rooms](docs/exam-planner-v2.gif)
+![NUST Exam Planner schedules 12 exams for two BSCS batches and splits a 100-student exam between two rooms](docs/exam-planner-v2.gif)
 
 ## Features
 
@@ -20,7 +20,7 @@ Exam Planner is a Windows app for NUST SEECS that lets you create a single dates
 
 ## How it works
 
-1. **Add batches.** Choose a degree and semester to load core courses. Enter the batch size and enrolment for each elective.
+1. **Add batches.** Choose a degree and semester, such as BSCS Semester 3, to load the core courses. Enter the batch size and enrolment for each elective.
 2. **Set dates.** Choose session times and excluded days under **Dates & preferences**. In **Generate & review**, select the start and end dates.
 3. **Generate and export.** Pick a scheduling method and click **Generate**. Select a day to review rooms and staff, then click **Export calendar (.ics)**.
 
@@ -49,7 +49,7 @@ Open the extracted folder and run `ExamPlanner.exe`. Keep the DLLs and subfolder
 
 The [scheduler](src/scheduler.cpp) uses the fewest available rooms that fit the batch. A split exam appears as one calendar event.
 
-New electives in a batch are scheduled in separate sessions. Check for students taking exams across batches before sharing the datesheet. The [course catalogue](data/courses.csv) covers BSCS, BSDS, BSAI, BESE and BEE.
+New electives in a batch are scheduled in separate sessions. Before sharing the datesheet, check the current semester’s course offerings and any students taking exams across batches.
 
 ## Build from source
 

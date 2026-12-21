@@ -17,13 +17,13 @@
    </size>
   </property>
   <property name="windowTitle">
-   <string>Exam Planner</string>
+   <string>NUST Exam Planner</string>
   </property>
   <property name="styleSheet">
    <string>
 QWidget {font:14px &quot;Segoe UI&quot;;color:#182941;}
 QFrame#rail {background:#0f172a;border:0;}
-QLabel#brand {font:700 23px &quot;Segoe UI&quot;;color:white;padding:20px 8px;}
+QLabel#brand {font:700 17px &quot;Segoe UI&quot;;color:white;padding:24px 8px;}
 
 QLabel[objectName$=&quot;Title&quot;] {font:700 29px &quot;Segoe UI&quot;;color:#102340;}
 QLabel[objectName$=&quot;Subtitle&quot;], QLabel[objectName$=&quot;Caption&quot;] {color:#526680;}
@@ -121,7 +121,7 @@ QDialog {background:#f1f5f9;color:#182941;}
        <item>
         <widget class="QLabel" name="brand">
          <property name="text">
-          <string>Exam Planner</string>
+          <string>NUST Exam Planner</string>
          </property>
         </widget>
        </item>
