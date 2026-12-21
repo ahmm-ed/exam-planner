@@ -35,7 +35,7 @@ For **Windows 10 or 11 (64-bit)**, choose a package under **Assets** on the [lat
 - **EXE** — Run the self-extracting package, choose a folder and click **Extract**.
 - **ZIP** — Right-click the archive and choose **Extract All**.
 
-Open the extracted folder and run `ExamPlanner.exe`. Keep the DLLs and subfolders together.
+Open the extracted folder and run `ExamPlanner.exe`. Keep the `App Files` folder beside it.
 
  If [Microsoft Defender SmartScreen](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/publish-first-app#step-6-handle-smartscreen-for-new-apps) shows “Windows protected your PC”, choose **More info** and then **Run anyway** only if you downloaded the file from this repository’s releases and trust it.
 

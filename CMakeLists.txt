@@ -24,6 +24,20 @@ qt_add_executable(ExamPlanner WIN32 MACOSX_BUNDLE
     src/creditWeighted.cpp
     src/analyzer.cpp
 )
+
+qt_add_resources(ExamPlanner app_icons
+    PREFIX "/"
+    FILES assets/exam-planner.png
+)
+if(WIN32)
+    # Keep Qt include paths with spaces out of the MinGW resource compiler.
+    add_library(windows_icon OBJECT assets/exam-planner.rc)
+    set_target_properties(windows_icon PROPERTIES AUTOMOC OFF AUTOUIC OFF)
+    set_source_files_properties(assets/exam-planner.rc PROPERTIES
+        OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/assets/exam-planner.ico")
+    target_sources(ExamPlanner PRIVATE $<TARGET_OBJECTS:windows_icon>)
+endif()
+
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/data")
 
 foreach(csv courses classrooms invigilators)
