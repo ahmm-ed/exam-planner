@@ -15,14 +15,6 @@ Open [GitHub Releases](https://github.com/ahmm-ed/exam-planner/releases) and cho
 
 Open the extracted folder and run **ExamPlanner.exe**. Keep the DLLs and subfolders together. Qt is included. The Windows packages are unsigned.
 
-## Try the sample datesheet
-
-1. In **Add batches**, click **Load existing batches** and open the included [data/batches.json](data/batches.json). The sample has three batches. The demo above creates two from scratch.
-2. Check room capacities and staff availability under **Confirm rooms & staff**.
-3. In **Dates & preferences**, set the exam sessions and excluded days. Open **Advanced settings** to adjust preparation gaps and daily limits.
-4. In **Generate & review**, choose 4–29 January 2027, select **Evenly Spaced** and click **Generate**.
-5. Select a highlighted day to see room assignments. Use **View analytics** to check preparation gaps or **Export calendar (.ics)** to save all exams in one file.
-
 ## Scheduling methods
 
 | Method | How it places exams |
