@@ -4,6 +4,7 @@
 #include <QDialogButtonBox>
 #include <QDialog>
 #include <QFileDialog>
+#include <QFormLayout>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -13,7 +14,6 @@
 #include <QTextCharFormat>
 #include <QCryptographicHash>
 #include <algorithm>
-#include <functional>
 
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
@@ -69,7 +69,16 @@ MainWindow::MainWindow(QWidget *parent, const QString &resourceFile)
     ui->endDate->setDate(QDate::currentDate().addDays(13));
     ui->examCalendar->setVerticalHeaderFormat(QCalendarWidget::NoVerticalHeader);
     ui->examCalendar->setFirstDayOfWeek(Qt::Monday);
-    ui->examCalendar->setGridVisible(true);
+    ui->examCalendar->setGridVisible(false);
+    ui->examCalendar->setAttribute(Qt::WA_StyledBackground);
+    ui->examCalendar->layout()->setContentsMargins(12,10,12,12);
+    QTextCharFormat weekdays;
+    weekdays.setForeground(QColor("#60728b"));
+    weekdays.setFontPointSize(9);
+    weekdays.setFontWeight(QFont::DemiBold);
+    ui->examCalendar->setHeaderTextFormat(weekdays);
+    if (auto *view=ui->examCalendar->findChild<QAbstractItemView*>())
+        view->setMouseTracking(true);
     initializePlanner();
 }
 
@@ -242,10 +251,14 @@ void MainWindow::initializePlanner()
 {
     initializeResources();
 
-    filters = {ui->filter1,ui->filter2,ui->filter3,ui->filter4,ui->filter5,ui->filter6};
-    for (auto *filter : filters)
-        connect(filter,&QCheckBox::toggled,this,&MainWindow::displaySchedule);
     ui->settingsSubtitle->hide();
+    ui->gapPanel->hide();
+    ui->limitPanel->hide();
+    connect(ui->advancedSettings,&QPushButton::toggled,this,[this](bool expanded){
+        ui->advancedSettings->setText(expanded ? tr("−   Advanced settings") : tr("+   Advanced settings"));
+        ui->gapPanel->setVisible(expanded);
+        ui->limitPanel->setVisible(expanded);
+    });
     settings(false);
     for (auto *gap : {ui->gap1,ui->gap2,ui->gap3,ui->gap4}) {
         auto updateUnit = [gap](int days) {
@@ -254,21 +267,46 @@ void MainWindow::initializePlanner()
         updateUnit(gap->value());
         connect(gap, &QSpinBox::valueChanged, this, updateUnit);
     }
-    connect(ui->filterElectivesBtn,&QPushButton::clicked,this,&MainWindow::filterElectives);
+
     connect(ui->addBatchBtn,&QPushButton::clicked,this,[this]{editBatch();});
     connect(ui->saveBatchBtn,&QPushButton::clicked,this,&MainWindow::saveSelectedBatches);
     ui->loadBatchBtn->setEnabled(true);
     connect(ui->loadBatchBtn,&QPushButton::clicked,this,&MainWindow::loadSelectedBatches);
-    ui->saveSettingsBtn->setEnabled(true);
-    ui->saveSettingsBtn->setToolTip(tr("Save these rules for future sessions."));
-    connect(ui->saveSettingsBtn,&QPushButton::clicked,this,[this]{settings(true);});
     connect(ui->generateBtn,&QPushButton::clicked,this,&MainWindow::generate);
+    connect(ui->editDatesBtn,&QPushButton::clicked,this,[this]{
+        QDialog dialog(this);
+        dialog.setWindowTitle(tr("Edit dates"));
+        QFormLayout form(&dialog);
+        QDateEdit start(ui->startDate->date()), end(ui->endDate->date());
+        for (auto *field : {&start,&end}) {
+            field->setDisplayFormat(ui->startDate->displayFormat());
+            field->setCalendarPopup(true);
+        }
+        form.addRow(tr("Start"),&start);
+        form.addRow(tr("End"),&end);
+        QDialogButtonBox buttons(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+        buttons.button(QDialogButtonBox::Ok)->setText(tr("Apply dates"));
+        form.addRow(&buttons);
+        connect(&buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
+        connect(&buttons,&QDialogButtonBox::accepted,&dialog,[&]{
+            if (end.date()<start.date()) {
+                QMessageBox::warning(&dialog,tr("Edit dates"),tr("End date must be on or after the start date."));
+                return;
+            }
+            dialog.accept();
+        });
+        if (dialog.exec()!=QDialog::Accepted) return;
+        ui->startDate->setDate(start.date());
+        ui->endDate->setDate(end.date());
+    });
+    connect(ui->algorithmCombo,&QComboBox::currentIndexChanged,this,&MainWindow::invalidateSchedule);
     connect(ui->exportBtn,&QPushButton::clicked,this,&MainWindow::exportICS);
     connect(ui->examCalendar,&QCalendarWidget::selectionChanged,this,&MainWindow::displaySchedule);
+    connect(ui->examCalendar,&QCalendarWidget::currentPageChanged,this,&MainWindow::displaySchedule);
     for (auto *date : {ui->startDate,ui->endDate})
         connect(date,&QDateEdit::dateChanged,this,&MainWindow::invalidateSchedule);
     auto rulesChanged = [this] {
-        ui->settingsSubtitle->hide();
+        settings(true);
         invalidateSchedule();
     };
     for (auto *time : {ui->session9,ui->session12,ui->session14,ui->session17})
@@ -280,10 +318,10 @@ void MainWindow::initializePlanner()
     displaySelectedBatches();
 }
 
-void MainWindow::editBatch(int index, bool electivesFirst)
+void MainWindow::editBatch(int index)
 {
     if (index<0 && batches.size()>=maxBatches) return;
-    auto *dialog=new BatchDialog(courses,batches,index,electivesFirst,this);
+    auto *dialog=new BatchDialog(courses,batches,index,this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     connect(dialog,&QDialog::finished,this,[this,dialog,index](int result){
         if (result==BatchDialog::DeleteBatch) {
@@ -303,7 +341,7 @@ void MainWindow::editBatch(int index, bool electivesFirst)
             for (const auto &[code,g] : draft.groups) {
                 const auto it=original.groups.find(code);
                 if (it==original.groups.end() || it->second.students!=g.students ||
-                    it->second.disjoint!=g.disjoint) same=false;
+                    it->second.disjoint!=g.disjoint || it->second.shared!=g.shared) same=false;
             }
             if (same) return;
             original=draft;
@@ -318,32 +356,47 @@ void MainWindow::displaySelectedBatches(bool changed)
     dirty=changed;
     needsRegeneration=changed && (needsRegeneration || !schedule.exams.empty());
     if (!resources.rooms.empty()) resourceStatus();
-    ui->saveStatus->setText(changed ? tr("Unsaved changes. Save batches to keep them.") : QString());
+    ui->saveStatus->clear();
     if (needsRegeneration) ui->saveStatus->setText(tr("Unsaved changes. Regenerate the datesheet."));
-    set<string> unchecked;
-    for (auto *filter : filters)
-        if (changed && !filter->isChecked()) unchecked.insert(filter->text().toStdString());
-    set<pair<string,string>> kept;
     auto *area=new QWidget;
     area->setObjectName("cardArea");
     auto *cards=new QVBoxLayout(area);
     cards->setContentsMargins(0,0,8,0);
     cards->setSpacing(12);
-    if (batches.empty()) {
-        auto *empty=new QLabel(tr("No batches yet. Choose Add batch to get started."));
-        empty->setAlignment(Qt::AlignCenter);
-        cards->addWidget(empty,1);
+    const bool empty=batches.empty();
+    ui->batchesTitle->setVisible(!empty);
+    ui->addBatchBtn->setVisible(!empty);
+    ui->loadBatchBtn->setVisible(!empty);
+    ui->saveBatchBtn->setVisible(!empty || dirty);
+    ui->rulesBtn->setVisible(!empty);
+    if (empty) {
+        auto *title=new QLabel(tr("Create your examination datesheet"));
+        title->setObjectName("welcomeTitle");
+        auto *intro=new QLabel(tr("Start by adding a batch. We’ll load its courses automatically\n"
+                                  "and help you schedule examinations."));
+        intro->setObjectName("welcomeSubtitle");
+        intro->setAlignment(Qt::AlignCenter);
+        auto *add=new QPushButton(tr("+ Add your first batch"));
+        add->setObjectName("firstBatchBtn");
+        add->setEnabled(!courses.empty());
+        auto *load=new QPushButton(tr("Load existing batches"));
+        load->setObjectName("loadExistingBtn");
+        load->setStyleSheet("QPushButton {background:transparent;color:#164eb4;}"
+                            "QPushButton:hover {background:#e3eeff;}");
+        connect(add,&QPushButton::clicked,this,[this]{editBatch();});
+        connect(load,&QPushButton::clicked,this,&MainWindow::loadSelectedBatches);
+        cards->addStretch();
+        cards->addWidget(title,0,Qt::AlignHCenter);
+        cards->addWidget(intro,0,Qt::AlignHCenter);
+        cards->addSpacing(8);
+        cards->addWidget(add,0,Qt::AlignHCenter);
+        cards->addWidget(load,0,Qt::AlignHCenter);
+        cards->addStretch();
+    } else {
+        ui->batchesTitle->setText(tr("Add batches (%1)").arg(batches.size()));
     }
     for (int i=0;i<int(batches.size());++i) {
         const auto &b=batches[i];
-        int electiveCount=0;
-        int credits=0;
-        for (const auto &c : b.courses) {
-            credits+=c.creditHours;
-            if (c.type!="Elective") continue;
-            ++electiveCount;
-            if (changed && hiddenElectives.count({b.batchID,c.code})) kept.emplace(b.batchID,c.code);
-        }
         auto *card=new QFrame;
         card->setObjectName("batchPanel");
         auto *body=new QVBoxLayout(card);
@@ -362,56 +415,17 @@ void MainWindow::displaySelectedBatches(bool changed)
         header->addStretch();
         body->addLayout(header);
 
-        auto *stats=new QGridLayout;
-        stats->setVerticalSpacing(1);
-        stats->setHorizontalSpacing(16);
-        const QStringList labels{tr("Students"),tr("Core courses"),tr("Electives"),tr("Credit hours")};
-        const int values[]{b.studentCount,int(b.courses.size())-electiveCount,electiveCount,credits};
-        for (int column=0; column<labels.size(); ++column) {
-            auto *label=new QLabel(labels[column]);
-            label->setStyleSheet("color:#657287; font-size:15px;");
-            auto *value=new QLabel(QString::number(values[column]));
-            value->setStyleSheet("color:#162a49; font-size:24px; font-weight:700;");
-            stats->addWidget(label,0,column);
-            stats->addWidget(value,1,column);
-            stats->setColumnStretch(column,1);
-        }
-        body->addLayout(stats);
-        bool offered=!getElectives(courses,b.degree,b.semester).empty();
-        auto *actions=new QHBoxLayout;
-        auto *manage=new QPushButton(tr("Manage electives"));
         auto *edit=new QPushButton(tr("Edit batch"));
-        manage->setVisible(offered);
-        manage->setObjectName("manageElectives");
         edit->setObjectName("editBatch");
         edit->setStyleSheet("QPushButton {background:#e3eeff;color:#1556c9;} QPushButton:hover {background:#d9e6ff;}");
-        for (auto *button : {manage,edit})
-            button->setAccessibleName(button->text()+" "+textOf(b.batchID));
-        actions->addWidget(edit);
-        actions->addWidget(manage);
-        actions->addStretch();
-        body->addLayout(actions);
-        connect(manage,&QPushButton::clicked,this,[this,i]{editBatch(i,true);});
+        edit->setAccessibleName(edit->text()+" "+textOf(b.batchID));
+        body->addWidget(edit,0,Qt::AlignLeft);
         connect(edit,&QPushButton::clicked,this,[this,i]{editBatch(i);});
         cards->addWidget(card);
     }
     if (!batches.empty()) cards->addStretch();
     if (auto *previous=ui->batchScroll->takeWidget()) previous->deleteLater();
     ui->batchScroll->setWidget(area);
-    hiddenElectives=std::move(kept);
-    ui->filterElectivesBtn->setEnabled(any_of(batches.begin(),batches.end(),
-        [](const Batch &b){return !b.groups.empty();}));
-    for (size_t i=0; i<filters.size(); ++i) {
-        const QSignalBlocker guard(filters[i]);
-        filters[i]->setVisible(i<batches.size());
-        if (i<batches.size()) {
-            filters[i]->setText(textOf(batches[i].batchID));
-            filters[i]->setChecked(!unchecked.count(batches[i].batchID));
-        } else {
-            filters[i]->setText({});
-            filters[i]->setChecked(false);
-        }
-    }
     updateSetup();
     invalidateSchedule();
 }
@@ -432,10 +446,6 @@ void MainWindow::updateSetup()
     int count=0, available=0;
     for (const auto &b : batches) count+=int(b.courses.size());
     for (const auto &person : resources.staff) available+=person.isAvailable && person.maxDuties>0;
-    ui->batchValue->setNum(int(batches.size()));
-    ui->courseValue->setNum(count);
-    ui->roomValue->setNum(int(resources.rooms.size()));
-    ui->invigilatorValue->setNum(available);
     ui->addBatchBtn->setEnabled(batches.size()<maxBatches && !courses.empty());
     ui->saveBatchBtn->setEnabled(!batches.empty() || dirty);
     ui->generateBtn->setEnabled(count && available && !resources.rooms.empty());
@@ -448,7 +458,7 @@ void MainWindow::updateSetup()
 
 void MainWindow::updateAnalytics()
 {
-    ui->analyticsBtn->setEnabled(!schedule.exams.empty());
+    ui->analyticsBtn->setVisible(!schedule.exams.empty());
     const ScheduleAnalytics analytics = analyzeSchedule(schedule);
     ui->examCountValue->setNum(analytics.examCount);
     ui->examDaysValue->setNum(analytics.examDays);
@@ -482,9 +492,10 @@ void MainWindow::saveSelectedBatches()
             if (c.type=="Elective") selected.append(textOf(c.code));
         QJsonObject groups;
         for (const auto &[code, group] : b.groups) {
-            QJsonArray disjoint;
+            QJsonArray disjoint, shared;
             for (const auto &other : group.disjoint) disjoint.append(textOf(other));
-            groups.insert(textOf(code),QJsonObject{{"students",group.students},{"disjoint",disjoint}});
+            for (const auto &other : group.shared) shared.append(textOf(other));
+            groups.insert(textOf(code),QJsonObject{{"students",group.students},{"disjoint",disjoint},{"shared",shared}});
         }
         rows.append(QJsonObject{{"groups",groups},{"degree",textOf(b.degree)},{"semester",b.semester},
                                 {"students",b.studentCount},{"electives",selected}});
@@ -546,6 +557,11 @@ void MainWindow::loadSelectedBatches()
                     auto other=v.toString().toStdString();
                     group.disjoint.insert(other);
                 }
+                if (entry.contains("shared") && !entry["shared"].isArray()) return invalid();
+                for (const auto &v : entry["shared"].toArray()) {
+                    if (!v.isString()) return invalid();
+                    group.shared.insert(v.toString().toStdString());
+                }
             }
         }
         const auto error = enrollmentError(b.groups, b.studentCount, b.courses);
@@ -571,14 +587,11 @@ bool MainWindow::validTimes() const
 
 void MainWindow::settings(bool save)
 {
-    if (save && !validTimes()) {
-        QMessageBox::warning(this,tr("Session times"),tr("Set two non-overlapping sessions in order."));
-        return;
-    }
     QSettings store("ExamPlanner",QCoreApplication::applicationName());
+    const bool timesValid=validTimes();
     for (auto *time : {ui->session9,ui->session12,ui->session14,ui->session17}) {
-        if (save) store.setValue(time->objectName(),time->time());
-        else time->setTime(store.value(time->objectName(),time->time()).toTime());
+        if (!save) time->setTime(store.value(time->objectName(),time->time()).toTime());
+        else if (timesValid) store.setValue(time->objectName(),time->time());
     }
     for (auto *spin : {ui->gap1,ui->gap2,ui->gap3,ui->gap4,ui->dailyExams,ui->dailyDuties}) {
         if (save) store.setValue(spin->objectName(),spin->value());
@@ -590,9 +603,9 @@ void MainWindow::settings(bool save)
     }
     if (save) {
         store.sync();
-        ui->settingsSubtitle->show();
-        ui->settingsSubtitle->setText(store.status()==QSettings::NoError
-            ? tr("Rules saved.") : tr("Could not save rules."));
+        ui->settingsSubtitle->setVisible(!timesValid || store.status()!=QSettings::NoError);
+        ui->settingsSubtitle->setText(!timesValid ? tr("Set two non-overlapping sessions to save these times.")
+                                                  : tr("Could not save rules."));
     }
 }
 
@@ -612,11 +625,12 @@ void MainWindow::generate()
     }
     Rules rules{ui->startDate->date(),ui->endDate->date(),ui->excludeSaturday->isChecked(),
         ui->excludeSunday->isChecked(),ui->dailyExams->value(),ui->dailyDuties->value(),
-        {0,ui->gap1->value(),ui->gap2->value(),ui->gap3->value(),ui->gap4->value()}};
+        {0,ui->gap1->value(),ui->gap2->value(),ui->gap3->value(),ui->gap4->value()},
+        static_cast<SchedulingMethod>(ui->algorithmCombo->currentIndex())};
     try {
         schedule=generateSchedule(batches,resources.rooms,resources.staff,rules);
         if (needsRegeneration)
-            ui->saveStatus->setText(dirty ? tr("Unsaved changes. Save batches to keep them.") : QString());
+            ui->saveStatus->clear();
         needsRegeneration=false;
         resourceStatus();
         ui->examCalendar->setSelectedDate(schedule.exams.front().date);
@@ -626,14 +640,6 @@ void MainWindow::generate()
         invalidateSchedule();
         QMessageBox::warning(this,tr("Scheduling failed"),textOf(error.what()));
     }
-}
-
-bool MainWindow::visibleExam(const Exam &exam) const
-{
-    for (size_t i=0; i<batches.size(); ++i)
-        if (batches[i].batchID==exam.batchID)
-            return filters[i]->isChecked() && !hiddenElectives.count({exam.batchID,exam.course.code});
-    return false;
 }
 
 QStringList MainWindow::sessionTimes(const Exam &exam) const
@@ -655,16 +661,26 @@ void MainWindow::displaySchedule()
 {
     auto *calendar=ui->examCalendar;
     calendar->setDateTextFormat(QDate(),QTextCharFormat());
+    QTextCharFormat weekend, outside;
+    weekend.setForeground(QColor("#77859a"));
+    outside.setForeground(QColor("#a0aec0"));
+    calendar->setWeekdayTextFormat(Qt::Saturday,ui->excludeSaturday->isChecked() ? weekend : QTextCharFormat());
+    calendar->setWeekdayTextFormat(Qt::Sunday,ui->excludeSunday->isChecked() ? weekend : QTextCharFormat());
+    const QDate first(calendar->yearShown(),calendar->monthShown(),1);
+    const auto start=ui->startDate->date(), end=ui->endDate->date();
+    // Include the adjacent months' dates shown in the six calendar rows.
+    const auto gridStart=first.addDays(first.dayOfWeek()==Qt::Monday ? -7 : 1-first.dayOfWeek());
+    for (int day=0;day<42;++day) {
+        const auto date=gridStart.addDays(day);
+        if (date<start || date>end) calendar->setDateTextFormat(date,outside);
+    }
     ui->dayExams->clear();
-    int count=0;
     QTextCharFormat highlight;
-    highlight.setBackground(QColor("#c4e6ff"));
-    highlight.setForeground(QColor("#103660"));
+    highlight.setBackground(QColor("#e0edff"));
+    highlight.setForeground(QColor("#174db7"));
     highlight.setFontWeight(QFont::Bold);
     vector<const Exam *> morning, afternoon;
     for (const auto &e : schedule.exams) {
-        if (!visibleExam(e)) continue;
-        ++count;
         calendar->setDateTextFormat(e.date,highlight);
         if (e.date!=calendar->selectedDate()) continue;
         if (e.slot.Time=="AM") morning.push_back(&e);
@@ -683,22 +699,29 @@ void MainWindow::displaySchedule()
     addSession(tr("Afternoon"), afternoon);
     const int daily = int(morning.size()+afternoon.size());
     ui->dayHeading->setText(calendar->selectedDate().toString("dddd, d MMMM yyyy"));
-    ui->batchFilters->setVisible(!schedule.exams.empty());
-    if (schedule.exams.empty()) {
-        ui->dayExams->addItem(ui->generateBtn->isEnabled() ? tr("Choose dates and generate a datesheet.")
-                                                            : ui->generateBtn->toolTip());
+    const bool generated=!schedule.exams.empty();
+    ui->startDateLabel->setVisible(!generated);
+    ui->endDateLabel->setVisible(!generated);
+    ui->startDate->setVisible(!generated);
+    ui->endDate->setVisible(!generated);
+    ui->periodSummary->setVisible(generated);
+    ui->periodControls->setStretch(0,generated ? 0 : 2);
+    ui->periodControls->setStretch(1,generated ? 0 : 2);
+    ui->periodControls->setStretch(2,generated ? 4 : 0);
+    ui->exportBtn->setVisible(generated);
+    if (!generated) {
+        if (!ui->generateBtn->isEnabled()) ui->dayExams->addItem(ui->generateBtn->toolTip());
         ui->examStatus->setText(needsRegeneration ? tr("Inputs changed. Regenerate the datesheet.") : QString());
     } else {
-        if (!count) {
-            ui->dayExams->addItem(tr("No exams match the filters. Select a batch or change electives."));
-        } else if (!daily) {
+        ui->dateRange->setText(ui->startDate->text()+" – "+ui->endDate->text());
+        if (!daily) {
             auto *item = new QListWidgetItem(ui->dayExams);
             ui->dayExams->setItemWidget(item, examCardTitle(tr("No exams today")));
         }
-        ui->examStatus->setText(tr("%1 of %2 exams in export").arg(count).arg(schedule.exams.size()));
+        ui->examStatus->clear();
     }
     fitExamCards();
-    ui->exportBtn->setEnabled(count>0);
+    ui->exportBtn->setEnabled(!schedule.exams.empty());
 }
 void MainWindow::addExamCard(const Exam& exam)
 {
@@ -718,15 +741,21 @@ void MainWindow::addExamCard(const Exam& exam)
     grid->setHorizontalSpacing(16);
     grid->setVerticalSpacing(2);
     const QStringList labels{tr("Room"), tr("Invigilator"), tr("Students")};
-    const QStringList values{textOf(exam.room.roomID), textOf(exam.invigilator.name),
-                             QString::number(exam.students)};
     for (int column=0; column<labels.size(); ++column) {
         QLabel* label = new QLabel(labels[column]);
         label->setStyleSheet("font-size: 12px; color: #64748B;");
         grid->addWidget(label, 0, column);
-        QLabel* value = new QLabel(values[column]);
-        value->setStyleSheet("font-weight: 600; color: #182941;");
-        grid->addWidget(value, 1, column);
+    }
+    int row=1;
+    for (const auto &assignment : exam.assignments) {
+        const QStringList values{textOf(assignment.room.roomID),textOf(assignment.invigilator.name),
+                                 QString::number(assignment.students)};
+        for (int column=0;column<values.size();++column) {
+            auto *value=new QLabel(values[column]);
+            value->setStyleSheet("font-weight: 600; color: #182941;");
+            grid->addWidget(value,row,column);
+        }
+        ++row;
     }
     grid->setColumnStretch(labels.size(), 1);
 
@@ -769,10 +798,15 @@ static QString icsText(QString text)
                .remove('\r').replace("\n","\\n");
 }
 
-static QByteArray calendarData(const vector<Exam> &exams, const function<QStringList(const Exam&)> &times)
+void MainWindow::exportICS()
 {
+    if (schedule.exams.empty()) return;
+    const auto path=QFileDialog::getSaveFileName(this,tr("Export calendar"),
+                                                documents()+"/exams.ics","Calendar (*.ics)");
+    if (path.isEmpty()) return;
+
     QByteArray result;
-    auto line=[&](const QString &value){
+    auto line=[&result](const QString &value){
         auto bytes=value.toUtf8();
         while (bytes.size()>75) {
             int cut=75;
@@ -786,8 +820,8 @@ static QByteArray calendarData(const vector<Exam> &exams, const function<QString
     line("VERSION:2.0");
     line("PRODID:-//ExamPlanner//Exams//EN");
     const auto stamp=QDateTime::currentDateTimeUtc().toString("yyyyMMdd'T'HHmmss'Z'");
-    for (const auto &e : exams) {
-        auto clock=times(e);
+    for (const auto &e : schedule.exams) {
+        auto clock=sessionTimes(e);
         auto id=textOf(e.batchID)+"|"+textOf(e.course.code)+"|"+e.date.toString(Qt::ISODate);
         auto hash=QCryptographicHash::hash(id.toUtf8(),QCryptographicHash::Sha256).toHex();
         auto date=e.date.toString("yyyyMMdd")+"T";
@@ -797,53 +831,21 @@ static QByteArray calendarData(const vector<Exam> &exams, const function<QString
         line("DTSTART:"+date+clock[0].remove(':')+"00");
         line("DTEND:"+date+clock[1].remove(':')+"00");
         line("SUMMARY:"+icsText(textOf(e.batchID+" "+e.course.code+" "+e.course.name)));
-        line("LOCATION:"+icsText(textOf(e.room.roomID)));
-        line("DESCRIPTION:"+icsText(QObject::tr("Invigilator: %1\nCredit hours: %2")
-            .arg(textOf(e.invigilator.name)).arg(e.course.creditHours)));
+        QStringList locations, details;
+        for (const auto &assignment : e.assignments) {
+            const auto room=textOf(assignment.room.roomID);
+            const auto person=textOf(assignment.invigilator.name);
+            locations.append(room);
+            details.append(e.assignments.size()==1 ? tr("Invigilator: %1").arg(person) :
+                tr("%1: %2 students, invigilator: %3").arg(room).arg(assignment.students).arg(person));
+        }
+        details.append(tr("Credit hours: %1").arg(e.course.creditHours));
+        line("LOCATION:"+icsText(locations.join(", ")));
+        line("DESCRIPTION:"+icsText(details.join("\n")));
         line("END:VEVENT");
     }
     line("END:VCALENDAR");
-    return result;
-}
 
-void MainWindow::exportICS()
-{
-    vector<Exam> selected;
-    for (const auto &e : schedule.exams)
-        if (visibleExam(e)) selected.push_back(e);
-    if (selected.empty()) return;
-    auto path=QFileDialog::getSaveFileName(this,tr("Export selected batches"),
-                                          documents()+"/exams.ics","Calendar (*.ics)");
-    if (path.isEmpty()) return;
-
-    if (!writeFile(path,calendarData(selected,[this](const Exam &e){return sessionTimes(e);})))
+    if (!writeFile(path,result))
         QMessageBox::warning(this,tr("Export failed"),tr("Could not write the calendar file."));
-}
-
-void MainWindow::filterElectives()
-{
-    QDialog dialog(this);
-    dialog.setWindowTitle(tr("Electives on calendar and in export"));
-    auto *layout=new QVBoxLayout(&dialog);
-    layout->addWidget(new QLabel(tr("Choose exams for the checked batches. Core courses stay visible.")));
-    auto *list=new QListWidget;
-    layout->addWidget(list);
-    vector<pair<string,string>> keys;
-    for (const auto &b : batches)
-        for (const auto &c : b.courses) {
-            if (c.type!="Elective") continue;
-            keys.emplace_back(b.batchID,c.code);
-            auto *item=new QListWidgetItem(textOf(b.batchID+"   "+c.name),list);
-            item->setCheckState(hiddenElectives.count(keys.back()) ? Qt::Unchecked : Qt::Checked);
-        }
-    auto *buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);
-    layout->addWidget(buttons);
-    connect(buttons,&QDialogButtonBox::accepted,&dialog,&QDialog::accept);
-    connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
-    dialog.resize(560,360);
-    if (dialog.exec()!=QDialog::Accepted) return;
-    hiddenElectives.clear();
-    for (int i=0;i<list->count();++i)
-        if (list->item(i)->checkState()!=Qt::Checked) hiddenElectives.insert(keys[i]);
-    displaySchedule();
 }

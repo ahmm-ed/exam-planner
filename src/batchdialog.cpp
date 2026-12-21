@@ -4,83 +4,62 @@
 
 namespace {
 QString text(const string &s) { return QString::fromStdString(s); }
-QString description(const Course &c) {
-    return text(c.name)+QString("   ·   %1 CH").arg(c.creditHours);
-}
-QTableWidget *courseTable(const QString &name, const QStringList &headers) {
-    auto *table = new QTableWidget(0, headers.size());
-    table->setObjectName(name);
-    table->setAccessibleName(name);
-    table->setHorizontalHeaderLabels(headers);
-    table->verticalHeader()->hide();
-    table->verticalHeader()->setDefaultSectionSize(50);
-    table->horizontalHeader()->setSectionResizeMode(0,QHeaderView::Stretch);
-    table->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    table->setSelectionMode(QAbstractItemView::NoSelection);
-    table->setShowGrid(false);
-    table->setColumnWidth(headers.size()-1,86);
-    if (headers.size()==3) table->setColumnWidth(1,86);
-    return table;
-}
-QPushButton *action(QTableWidget *table, const Course &c, const QString &verb) {
-    int row=table->rowCount();
-    table->insertRow(row);
-    auto *item=new QTableWidgetItem(text(c.name)+"\n"+QString("%1 CH").arg(c.creditHours));
-    item->setToolTip(description(c));
-    item->setData(Qt::UserRole,text(c.code));
-    table->setItem(row,0,item);
-    auto *button=new QPushButton(verb);
-    button->setAutoDefault(false);
-    button->setAccessibleName(verb+" "+text(c.name));
-    table->setCellWidget(row,table->columnCount()-1,button);
-    return button;
-}
 }
 
 BatchDialog::BatchDialog(const vector<Course>& catalogue, const vector<Batch>& batches,
-                         int index, bool electivesFirst, QWidget *parent)
+                         int index, QWidget *parent)
     : QDialog(parent), catalogue(catalogue), batches(batches), editing(index>=0)
 {
     if (editing) draft=batches.at(index);
     setWindowTitle(editing ? tr("Edit batch") : tr("Add batch"));
     resize(920,575);
     setMinimumSize(760,490);
-    setStyleSheet("QTabWidget::pane {background:white;border:1px solid #dce4ef;}"
-                  "QTabBar::tab {padding:10px 18px;background:#e2e8f0;} QTabBar::tab:selected {background:white;color:#174db7;}"
-                  "QTableWidget QPushButton {background:#ebf2ff;color:#174db7;padding:5px;margin:6px;}"
-                  "QTableWidget QPushButton:hover {background:#d3e4ff;} QPushButton:focus {border:2px solid #0e3766;}"
-                  "QLabel {background:transparent;} QTableWidget::item {padding-left:4px;}");
+    setStyleSheet("QStackedWidget {background:transparent;border:none;}"
+                  "QFrame#courseCard, QFrame#electiveQuestion {background:white;border:1px solid #dce4ef;border-radius:10px;}"
+                  "QPushButton:focus {border:2px solid #0e3766;}"
+                  "QLabel {background:transparent;}");
     auto *layout=new QVBoxLayout(this);
     layout->setContentsMargins(20,18,20,18);
     layout->setSpacing(12);
     auto *title=new QLabel(editing ? tr("Edit batch   ·   %1").arg(text(draft.batchID)) : tr("Add batch"));
     title->setStyleSheet("font:600 22px 'Segoe UI';");
     layout->addWidget(title);
-    tabs=new QTabWidget;
-    layout->addWidget(tabs,1);
+    auto *progress=new QHBoxLayout;
+    layout->addLayout(progress);
+    steps={new QLabel(tr("Batch details")),new QLabel(tr("Electives"))};
+    for (auto *step : steps) {
+        step->setAlignment(Qt::AlignCenter);
+        progress->addWidget(step,1);
+    }
+    pages=new QStackedWidget;
+    layout->addWidget(pages,1);
     auto *details=new QWidget;
-    tabs->addTab(details,tr("Details"));
+    pages->addWidget(details);
     auto *form=new QVBoxLayout(details);
+    form->setContentsMargins(0,0,0,0);
+    form->setSpacing(10);
     auto *fields=new QHBoxLayout;
+    fields->setSpacing(12);
     form->addLayout(fields);
     degree=new QComboBox;
     semester=new QComboBox;
-    students=new QSpinBox;
+    students=new QLineEdit;
     degree->setObjectName("batchDegree");
     semester->setObjectName("batchSemester");
     students->setObjectName("studentCount");
-    students->setRange(1,maxStudents);
-    students->setValue(editing ? draft.studentCount : 1);
-    auto field=[fields](QString name,QWidget *widget) {
+    students->setPlaceholderText(tr("e.g. 50"));
+    students->setValidator(new QIntValidator(1,maxStudents,students));
+    if (editing) students->setText(QString::number(draft.studentCount));
+    auto field=[fields](QString name,QWidget *widget,int stretch) {
         auto *column=new QVBoxLayout;
         column->addWidget(new QLabel(name));
         column->addWidget(widget);
         widget->setAccessibleName(name);
-        fields->addLayout(column,1);
+        fields->addLayout(column,stretch);
     };
-    field(tr("Degree"),degree);
-    field(tr("Semester"),semester);
-    field(tr("Students in batch"),students);
+    field(tr("Degree"),degree,5);
+    field(tr("Semester"),semester,4);
+    field(tr("Students in batch"),students,3);
     degree->addItem(tr("Select degree"));
     for (const auto &d : getDegrees(catalogue)) degree->addItem(text(d));
     auto updateSemesters=[this] {
@@ -88,7 +67,7 @@ BatchDialog::BatchDialog(const vector<Course>& catalogue, const vector<Batch>& b
         semester->clear();
         semester->addItem(tr("Select semester"));
         for (int n : getSemesters(this->catalogue,degree->currentText().toStdString()))
-            semester->addItem(QString::number(n),n);
+            semester->addItem(tr("Semester %1").arg(n),n);
         semester->setEnabled(degree->currentIndex()>0);
     };
     if (editing) degree->setCurrentText(text(draft.degree));
@@ -99,66 +78,49 @@ BatchDialog::BatchDialog(const vector<Course>& catalogue, const vector<Batch>& b
         semester->setEnabled(false);
     }
     form->addWidget(new QLabel(tr("Core courses")));
-    core=new QListWidget;
-    core->setSelectionMode(QAbstractItemView::NoSelection);
+    core=new QScrollArea;
+    core->setWidgetResizable(true);
+    core->setStyleSheet("QScrollArea, QWidget#courseGrid {background:transparent;border:none;}");
     form->addWidget(core,1);
     summary=new QLabel;
     form->addWidget(summary);
-    pick=new QPushButton(tr("Manage electives"));
-    pick->setAutoDefault(false);
-    form->addWidget(pick,0,Qt::AlignLeft);
+    electiveQuestion=new QFrame;
+    electiveQuestion->setObjectName("electiveQuestion");
+    auto *question=new QHBoxLayout(electiveQuestion);
+    question->setContentsMargins(14,12,14,12);
+    question->setSpacing(16);
+    auto *prompt=new QLabel(tr("Does this batch take electives?"));
+    prompt->setStyleSheet("font-size:15px;font-weight:600;color:#142746;");
+    question->addWidget(prompt);
+    question->addStretch();
+    no=new QRadioButton(tr("No"));
+    yes=new QRadioButton(tr("Yes"));
+    question->addWidget(no);
+    question->addWidget(yes);
+    form->addWidget(electiveQuestion);
+
     auto *choices=new QWidget;
-    tabs->addTab(choices,tr("Electives"));
+    pages->addWidget(choices);
     auto *body=new QVBoxLayout(choices);
-    search=new QLineEdit;
-    search->setObjectName("electiveSearch");
-    search->setClearButtonEnabled(true);
-    search->setPlaceholderText(tr("Search available electives"));
-    body->addWidget(search);
-    auto *columns=new QHBoxLayout;
-    body->addLayout(columns,1);
-    available=courseTable("availableElectives",{tr("Course"),""});
-    selected=courseTable("selectedElectives",{tr("Course"),tr("Students"),""});
-    matches=new QLabel;
-    selection=new QLabel;
-    for (auto *table : {available,selected}) {
-        auto *side=new QVBoxLayout;
-        side->addWidget(table==available ? matches : selection);
-        side->addWidget(table);
-        columns->addLayout(side,table==available ? 5 : 6);
-    }
-    body->addWidget(new QLabel(tr("Enter the number of students taking each selected course.")));
-    auto *overlaps=new QWidget;
-    tabs->addTab(overlaps,tr("Student overlaps"));
-    auto *overlapLayout=new QVBoxLayout(overlaps);
-    auto *hint=new QLabel(tr("Keep a pair checked if students take both exams or you are unsure. "
-                             "Uncheck only if the two groups share no students."));
-    hint->setWordWrap(true);
-    overlapLayout->addWidget(hint);
-    pairs=new QListWidget;
-    pairs->setWordWrap(true);
-    pairs->setObjectName("overlapPairs");
-    overlapLayout->addWidget(pairs);
-    connect(pairs,&QListWidget::itemChanged,this,[this](QListWidgetItem *item){
-        auto a=item->data(Qt::UserRole).toString().toStdString();
-        auto b=item->data(Qt::UserRole+1).toString().toStdString();
-        if (item->checkState()==Qt::Checked) {
-            draft.groups.at(a).disjoint.erase(b);
-            draft.groups.at(b).disjoint.erase(a);
-        } else {
-            draft.groups.at(a).disjoint.insert(b);
-            draft.groups.at(b).disjoint.insert(a);
+    electives=new QScrollArea;
+    electives->setObjectName("electives");
+    electives->setStyleSheet(core->styleSheet());
+    electives->setWidgetResizable(true);
+    body->addWidget(electives,1);
+
+    connect(pages,&QStackedWidget::currentChanged,this,[this](int i){
+        if (i==Details) {
+            yes->setAutoExclusive(false);
+            yes->setChecked(false);
+            yes->setAutoExclusive(true);
         }
-    });
-    connect(tabs,&QTabWidget::currentChanged,this,[this](int i){
-        if (i==2) buildPairs();
-        if (i==1) search->setFocus();
+        refreshSelection();
     });
     auto *footer=new QHBoxLayout;
     message=new QLabel;
     message->setWordWrap(true);
     message->setStyleSheet("color:#a02727;");
-    if (editing && !electivesFirst) {
+    if (editing) {
         auto *remove=new QPushButton(tr("Delete batch"));
         remove->setObjectName("deleteBatch");
         remove->setAutoDefault(false);
@@ -175,17 +137,33 @@ BatchDialog::BatchDialog(const vector<Course>& catalogue, const vector<Batch>& b
     auto *cancel=new QPushButton(tr("Cancel"));
     cancel->setStyleSheet("background:#e2e8f0;color:#223955;");
     cancel->setAutoDefault(false);
+    back=new QPushButton(tr("Back"));
+    back->setAutoDefault(false);
+    back->setStyleSheet(cancel->styleSheet());
     apply=new QPushButton(editing ? tr("Apply changes") : tr("Create batch"));
     apply->setObjectName("applyBatch");
     apply->setAutoDefault(false);
     footer->addWidget(cancel);
+    footer->addWidget(back);
     footer->addWidget(apply);
     layout->addLayout(footer);
     connect(cancel,&QPushButton::clicked,this,&QDialog::reject);
     connect(apply,&QPushButton::clicked,this,&BatchDialog::validateAndApply);
-    connect(pick,&QPushButton::clicked,this,[this]{ tabs->setCurrentIndex(1); });
-    connect(search,&QLineEdit::textChanged,this,&BatchDialog::filter);
-    connect(students,&QSpinBox::valueChanged,this,[this](int n){draft.studentCount=n;message->clear();});
+    connect(back,&QPushButton::clicked,this,[this]{ pages->setCurrentIndex(pages->currentIndex()-1); });
+    connect(yes,&QRadioButton::clicked,this,[this]{
+        validateAndApply();
+        if (pages->currentIndex()==Details) {
+            yes->setAutoExclusive(false);
+            yes->setChecked(false);
+            yes->setAutoExclusive(true);
+            apply->hide();
+        }
+    });
+    connect(no,&QRadioButton::clicked,this,&BatchDialog::refreshSelection);
+    connect(students,&QLineEdit::textChanged,this,[this]{
+        draft.studentCount=students->text().toInt();
+        refreshSelection();
+    });
     auto allowSwitch=[this] {
         if (draft.groups.empty()) return true;
         if (QMessageBox::question(this,tr("Change curriculum"),
@@ -205,7 +183,6 @@ BatchDialog::BatchDialog(const vector<Course>& catalogue, const vector<Batch>& b
         if (allowSwitch()) populate();
     });
     populate();
-    if (electivesFirst && !options.empty()) tabs->setCurrentIndex(1);
 }
 void BatchDialog::populate()
 {
@@ -213,100 +190,156 @@ void BatchDialog::populate()
         draft={};
         draft.degree=degree->currentText().toStdString();
         draft.semester=semester->currentData().toInt();
-        draft.studentCount=students->value();
+        draft.studentCount=students->text().toInt();
         draft.batchID=draft.degree+"-"+to_string(draft.semester);
     }
     draft.courses=getCourses(catalogue,draft.degree,draft.semester);
-    core->clear();
-    for (auto &c : draft.courses) core->addItem(description(c));
     options=getElectives(catalogue,draft.degree,draft.semester);
-    available->setRowCount(0);
-    search->clear();
-    for (const auto &c : options) {
-        auto *button=action(available,c,tr("Add"));
-        connect(button,&QPushButton::clicked,this,[this,code=c.code]{
-            draft.groups[code].students=students->value();
-            refreshSelection();
-        });
+    electiveQuestion->setVisible(!options.empty());
+    for (auto *choice : {yes,no}) {
+        choice->setAutoExclusive(false);
+        choice->setChecked(false);
+        choice->setAutoExclusive(true);
     }
-    pick->setVisible(!options.empty());
-    tabs->setTabEnabled(1,!options.empty());
-    apply->setEnabled(draft.semester>0);
-    refreshSelection();
-}
+    no->setEnabled(!draft.courses.empty());
+    if (!options.empty()) {
+        if (editing && draft.groups.empty() && no->isEnabled()) no->setChecked(true);
+    }
 
-void BatchDialog::filter()
-{
-    int count=0;
-    const QString query=search->text().trimmed();
-    for (int i=0;i<available->rowCount();++i) {
-        const auto *item=available->item(i,0);
-        const QString code=item->data(Qt::UserRole).toString();
-        bool visible=!draft.groups.count(code.toStdString())
-            && (item->text().contains(query,Qt::CaseInsensitive) || code.contains(query,Qt::CaseInsensitive));
-        available->setRowHidden(i,!visible);
-        count+=visible;
+    electiveCards.clear();
+    for (auto *area : {core,electives}) {
+        auto *grid=new QWidget;
+        grid->setObjectName("courseGrid");
+        auto *cards=new QGridLayout(grid);
+        cards->setContentsMargins(0,0,0,0);
+        cards->setSpacing(10);
+        cards->setAlignment(Qt::AlignTop);
+        cards->setColumnStretch(0,1);
+        cards->setColumnStretch(1,1);
+        int index=0;
+        for (const auto &course : (area==core ? draft.courses : options)) {
+            auto *card=new QFrame(grid);
+            card->setObjectName("courseCard");
+            auto *content=new QHBoxLayout(card);
+            content->setContentsMargins(14,10,14,10);
+            content->setSpacing(10);
+            auto *details=new QVBoxLayout;
+            details->setSpacing(6);
+            auto *name=new QLabel(text(course.name));
+            name->setTextFormat(Qt::PlainText);
+            name->setWordWrap(true);
+            name->setStyleSheet("font-size:15px;font-weight:600;color:#142746;");
+            details->addWidget(name);
+            auto *badge=new QLabel(course.creditHours==1 ? tr("1 Credit Hour") :
+                                   tr("%1 Credit Hours").arg(course.creditHours));
+            badge->setStyleSheet("color:#174db7;background:#eaf1ff;border-radius:5px;"
+                                 "font-size:12px;font-weight:600;padding:3px 8px;");
+            details->addWidget(badge,0,Qt::AlignLeft);
+            content->addLayout(details,1);
+            cards->addWidget(card,index/2,index%2);
+            ++index;
+            if (area==core) continue;
+            electiveCards.push_back(card);
+            auto *check=new QCheckBox;
+            check->setAccessibleName(text(course.name));
+            content->insertWidget(0,check);
+            auto *count=new QSpinBox;
+            count->setButtonSymbols(QAbstractSpinBox::NoButtons);
+            count->setRange(0,maxStudents);
+            count->setSpecialValueText(" "); // Keep an unset count visually blank instead of showing zero.
+            count->setAccessibleName(tr("Students in %1").arg(text(course.name)));
+            count->setFixedWidth(92);
+            content->addWidget(count);
+            const auto group=draft.groups.find(course.code);
+            if (group!=draft.groups.end()) {
+                check->setChecked(true);
+                count->setValue(group->second.students);
+            }
+            count->setVisible(check->isChecked());
+            count->setEnabled(check->isChecked());
+            connect(check,&QCheckBox::toggled,this,[this,count,code=course.code](bool checked){
+                count->setEnabled(checked);
+                count->setVisible(checked);
+                if (checked) {
+                    draft.groups[code].students=count->value();
+                    count->setFocus();
+                    count->selectAll();
+                } else {
+                    draft.groups.erase(code);
+                    for (auto &[key,group] : draft.groups) {
+                        group.disjoint.erase(code);
+                        group.shared.erase(code);
+                    }
+                }
+                refreshSelection();
+            });
+            connect(count,&QSpinBox::valueChanged,this,[this,code=course.code](int n){
+                draft.groups.at(code).students=n;
+                message->clear();
+            });
+        }
+        area->setWidget(grid);
     }
-    matches->setText(count ? tr("Available (%1)").arg(count) :
-        (draft.groups.size()==options.size() ? tr("All electives selected") : tr("No matching electives")));
+    refreshSelection();
 }
 
 void BatchDialog::refreshSelection()
 {
     message->clear();
-    filter();
-    selected->setRowCount(0);
-    int credits=0;
-    for (const auto &c : options) {
-        if (!draft.groups.count(c.code)) continue;
-        credits+=c.creditHours;
-        auto *remove=action(selected,c,tr("Remove"));
-        int row=selected->rowCount()-1;
-        auto *count=new QSpinBox;
-        count->setButtonSymbols(QAbstractSpinBox::NoButtons);
-        count->setRange(1,maxStudents);
-        count->setAccessibleName(tr("Students in %1").arg(text(c.name)));
-        count->setValue(draft.groups.at(c.code).students);
-        selected->setCellWidget(row,1,count);
-        connect(count,&QSpinBox::valueChanged,this,[this,code=c.code](int n){
-            draft.groups.at(code).students=n;
-            message->clear();
-        });
-        connect(remove,&QPushButton::clicked,this,[this,code=c.code]{
-            draft.groups.erase(code);
-            for (auto &[key,group] : draft.groups) group.disjoint.erase(code);
-            refreshSelection();
-        });
+    summary->setText(no->isChecked() && !draft.groups.empty() ?
+        tr("Saving will remove the previously selected electives.") : QString());
+    summary->setVisible(!summary->text().isEmpty());
+    const int current=pages->currentIndex();
+    const bool validCount=students->hasAcceptableInput() && draft.studentCount>0;
+    if (!validCount && !students->text().isEmpty())
+        message->setText(tr("Enter 1 to %1 students.").arg(maxStudents));
+    apply->setEnabled(validCount && draft.semester>0 && (options.empty() || yes->isChecked() || no->isChecked()));
+    steps[Details]->setVisible(yes->isChecked());
+    steps[Electives]->setVisible(yes->isChecked());
+    for (int i=Details;i<=Electives;++i) {
+        steps[i]->setStyleSheet(i==current
+            ? "padding:6px;color:#174db7;font-weight:600;border-bottom:2px solid #2563eb;"
+            : "padding:6px;color:#52657d;border-bottom:2px solid #dce4ef;");
     }
-    selection->setText(tr("Selected (%1)   ·   %2 CH").arg(draft.groups.size()).arg(credits));
-    summary->setText(!draft.semester ? tr("Choose a degree and semester to see courses.") :
-        options.empty() ? tr("No electives offered this semester.") :
-        tr("%1 selected out of %2 electives").arg(draft.groups.size()).arg(options.size()));
-    tabs->setTabVisible(2,draft.groups.size()>1);
-}
-
-void BatchDialog::buildPairs()
-{
-    const QSignalBlocker guard(pairs);
-    pairs->clear();
-    map<string,string> names;
-    for (const auto &course : options) names[course.code]=course.name;
-    for (const auto &[a,group] : draft.groups) {
-        for (const auto &[b,other] : draft.groups) {
-            if (a>=b) continue;
-            auto *item=new QListWidgetItem(text(names.at(a)+"  +  "+names.at(b)),pairs);
-            item->setData(Qt::UserRole,text(a));
-            item->setData(Qt::UserRole+1,text(b));
-            item->setCheckState(group.disjoint.count(b) ? Qt::Unchecked : Qt::Checked);
-        }
-    }
+    back->setVisible(current!=Details);
+    apply->setVisible(current!=Details || options.empty() || no->isChecked());
 }
 
 void BatchDialog::validateAndApply()
 {
-    if (!editing && isDuplicateBatch(batches,draft.degree,draft.semester)) {
-        message->setText(tr("This batch already exists. Edit it in Setup."));
+    if (!students->hasAcceptableInput() || draft.studentCount<1) {
+        message->setText(tr("Enter 1 to %1 students.").arg(maxStudents));
+        students->setFocus();
         return;
+    }
+    if (!editing && isDuplicateBatch(batches,draft.degree,draft.semester)) {
+        message->setText(tr("This batch already exists. Edit it in Add batches."));
+        return;
+    }
+    if (pages->currentIndex()==Details && !options.empty()) {
+        if (yes->isChecked()) {
+            pages->setCurrentIndex(Electives);
+            return;
+        }
+        if (!no->isChecked()) return;
+        draft.groups.clear();
+    }
+    if (pages->currentIndex()==Electives) {
+        if (draft.groups.empty()) {
+            message->setText(draft.courses.empty() ? tr("Select at least one elective.") :
+                             tr("Select an elective or go Back and choose No."));
+            return;
+        }
+        for (size_t row=0;row<options.size();++row) {
+            auto group=draft.groups.find(options[row].code);
+            if (group==draft.groups.end()) continue;
+            if (group->second.students<1 || group->second.students>draft.studentCount) {
+                electives->ensureWidgetVisible(electiveCards[row]);
+                electiveCards[row]->findChild<QSpinBox*>()->setFocus();
+                message->setText(tr("Enter 1 to %1 students for %2.").arg(draft.studentCount).arg(text(options[row].code)));
+                return;
+            }
+        }
     }
     const auto error=enrollmentError(draft.groups,draft.studentCount,options);
     if (!error.empty()) {

@@ -3,7 +3,6 @@
 #include "resources.h"
 #include <QMainWindow>
 
-class QCheckBox;
 class QTableWidget;
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -42,10 +41,7 @@ private:
     bool needsRegeneration = false;
     void closeEvent(QCloseEvent *event) override;
     Schedule schedule;
-    vector<QCheckBox*> filters;
-    set<pair<string,string>> hiddenElectives;
-    void filterElectives();
-    void editBatch(int index = -1, bool electivesFirst = false);
+    void editBatch(int index = -1);
 
     void displaySelectedBatches(bool changed = false);
     void updateSetup();
@@ -64,6 +60,5 @@ private:
     void settings(bool save);
     bool validTimes() const;
     QStringList sessionTimes(const Exam &exam) const;
-    bool visibleExam(const Exam &exam) const;
 };
 #endif

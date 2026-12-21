@@ -1,5 +1,6 @@
 #include "planner.hpp"
 #include <algorithm>
+#include <cmath>
 #include <limits>
 #include <map>
 #include <set>
@@ -22,26 +23,43 @@ bool assignResources(Exam &exam, int students, Day &day, map<string,int> &totals
                      const Rules &rules)
 {
     auto &busy = day.slotsUsed[exam.slot.Time];
-    const Classroom *room = nullptr;
-    for (const auto &r : rooms)
-        if (r.capacity >= students && !busy.rooms.count(r.roomID) &&
-            (!room || r.capacity < room->capacity)) room = &r;
-    if (!room) return false;
-
-    const Invigilator *teacher = nullptr;
+    vector<const Classroom*> freeRooms;
+    for (const auto &room : rooms)
+        if (!busy.rooms.count(room.roomID)) freeRooms.push_back(&room);
+    vector<const Invigilator*> available;
     for (const auto &person : staff) {
         if (!person.isAvailable || busy.staff.count(person.ID) ||
             day.duties[person.ID] >= min(person.maxDuties, rules.dutiesPerDay)) continue;
-        if (!teacher || totals[person.ID] < totals[teacher->ID]) teacher = &person;
+        available.push_back(&person);
+        totals.try_emplace(person.ID,0);
     }
-    if (!teacher) return false;
-    exam.students = students;
-    exam.room = *room;
-    exam.invigilator = *teacher;
-    busy.rooms.insert(room->roomID);
-    busy.staff.insert(teacher->ID);
-    ++day.duties[teacher->ID];
-    ++totals[teacher->ID];
+    stable_sort(available.begin(),available.end(),[&](auto a,auto b){
+        return totals.at(a->ID)<totals.at(b->ID);
+    });
+
+    // Fill the largest rooms until one room can hold the remainder.
+    // Use the smallest fitting room for that last group, including single-room exams.
+    vector<RoomAssignment> assignments;
+    int remaining=students;
+    for (size_t i=0; remaining>0; ++i) {
+        if (i>=freeRooms.size() || i>=available.size()) return false;
+        auto room=freeRooms[i];
+        for (size_t j=i+1;j<freeRooms.size() && freeRooms[j]->capacity>=remaining;++j)
+            if (freeRooms[j]->capacity<room->capacity) room=freeRooms[j];
+        const int seats=min(remaining,room->capacity);
+        assignments.push_back({*room,*available[i],seats});
+        remaining-=seats;
+    }
+    // Reserve the whole exam only after every room has an invigilator.
+    exam.students=students;
+    exam.assignments=std::move(assignments);
+    for (const auto &assignment : exam.assignments) {
+        busy.rooms.insert(assignment.room.roomID);
+        const auto &id=assignment.invigilator.ID;
+        busy.staff.insert(id);
+        ++day.duties[id];
+        ++totals[id];
+    }
     return true;
 }
 }
@@ -101,22 +119,39 @@ int placementCost(const Batch &batch, const Exam &exam, const vector<Exam> &plac
     return cost+(parallel ? 0 : 1);
 }
 
-bool placeElectives(const Batch &batch, vector<Course> electives, Schedule &result,
+bool placeCourses(const Batch &batch, vector<Course> courses, Schedule &result,
                     const vector<Date> &dates, map<Date,Day> &bookings, map<string,int> &totals,
                     const vector<Classroom> &rooms, const vector<Invigilator> &staff, const Rules &rules)
 {
-    stable_sort(electives.begin(),electives.end(),[&](const Course &a,const Course &b) {
-        return make_pair(getPreparationGap(a,rules),getExamStudentCount(batch,a)) >
-               make_pair(getPreparationGap(b,rules),getExamStudentCount(batch,b));
-    });
-    for (const auto &course : electives) {
+    if (rules.method==SchedulingMethod::CreditBasedSpacing) {
+        // Core exams have already been placed. Prioritize the remaining electives.
+        stable_sort(courses.begin(),courses.end(),[&](const Course &a,const Course &b) {
+            return make_pair(getPreparationGap(a,rules),getExamStudentCount(batch,a)) >
+                   make_pair(getPreparationGap(b,rules),getExamStudentCount(batch,b));
+        });
+    } else if (rules.method==SchedulingMethod::HighestCreditFirst) {
+        stable_sort(courses.begin(),courses.end(),[](const Course &a,const Course &b) {
+            return a.creditHours>b.creditHours;
+        });
+    }
+    for (size_t i=0;i<courses.size();++i) {
+        const auto &course=courses[i];
+        // Round each target independently so the last paper reaches the last eligible day.
+        int target=0;
+        if (rules.method==SchedulingMethod::EvenlySpaced && courses.size()>1)
+            target=lround(double(i)*(dates.size()-1)/(courses.size()-1));
         Exam best{};
         int lowest=numeric_limits<int>::max();
-        for (const auto &date : dates) {
+        for (size_t dayIndex=0;dayIndex<dates.size();++dayIndex) {
+            const auto &date=dates[dayIndex];
             for (const auto *period : {"AM","PM"}) {
-                Exam exam{course,batch.batchID,date,{period},{},{},getExamStudentCount(batch,course)};
+                Exam exam{course,batch.batchID,date,{period},{},getExamStudentCount(batch,course)};
                 if (!compatible(batch,exam,result.exams,rules)) continue;
-                int cost=placementCost(batch,exam,result.exams,rules);
+                int cost=0; // Highest Credit First takes the first feasible session.
+                if (rules.method==SchedulingMethod::CreditBasedSpacing)
+                    cost=placementCost(batch,exam,result.exams,rules);
+                else if (rules.method==SchedulingMethod::EvenlySpaced)
+                    cost=abs(int(dayIndex)-target);
                 if (cost>=lowest) continue;
                 auto day=bookings[date];
                 auto counts=totals;
@@ -147,7 +182,6 @@ void validateSchedule(const Schedule &schedule, const vector<Batch> &batches, co
     for (const auto &exam : schedule.exams) {
         auto &day=days[exam.date];
         auto &slot=day.slotsUsed[exam.slot.Time];
-        const auto &person=exam.invigilator;
         const Batch &batch=*byID.at(exam.batchID);
         // Validate the finished schedule independently of how the algorithm built it.
         // Each booking is recorded once. A failed insertion means a double booking.
@@ -160,14 +194,21 @@ void validateSchedule(const Schedule &schedule, const vector<Batch> &batches, co
             throw runtime_error(context + "student scheduling conflict.");
         if (exam.students!=getExamStudentCount(batch,exam.course) || exam.students<1)
             throw runtime_error(context + "incorrect student count.");
-        if (exam.room.capacity < exam.students || !slot.rooms.insert(exam.room.roomID).second)
-            throw runtime_error(context + "room too small or already booked.");
-        if (!person.isAvailable || !slot.staff.insert(person.ID).second)
-            throw runtime_error(context + "invigilator unavailable or already booked.");
-
-        const int dailyLimit = min(person.maxDuties, rules.dutiesPerDay);
-        if (++day.duties[person.ID] > dailyLimit)
-            throw runtime_error(context + "invigilator daily limit exceeded.");
+        int remaining=exam.students;
+        for (const auto &assignment : exam.assignments) {
+            const auto &room=assignment.room;
+            const auto &person=assignment.invigilator;
+            if (assignment.students<1 || assignment.students>remaining || assignment.students>room.capacity)
+                throw runtime_error(context + "invalid room allocation.");
+            remaining-=assignment.students;
+            if (!slot.rooms.insert(room.roomID).second)
+                throw runtime_error(context + "room already booked.");
+            if (!person.isAvailable || !slot.staff.insert(person.ID).second)
+                throw runtime_error(context + "invigilator unavailable or already booked.");
+            if (++day.duties[person.ID] > min(person.maxDuties,rules.dutiesPerDay))
+                throw runtime_error(context + "invigilator daily limit exceeded.");
+        }
+        if (remaining) throw runtime_error(context + "not all students have seats.");
         if (--required[{exam.batchID,exam.course.code}] < 0)
             throw runtime_error(context + "unexpected or duplicate exam.");
         checked.push_back(exam);
@@ -176,7 +217,7 @@ void validateSchedule(const Schedule &schedule, const vector<Batch> &batches, co
         if (entry.second) throw runtime_error("Missing examination for " + entry.first.first);
 }
 
-// Explore each day on a copy. Credit-Weighted Scheduling selects a subset of these
+// Explore each day on a copy. Credit-Based Spacing selects a subset of these
 // sessions, so this pass must not reserve real rooms or count real duties.
 static vector<Exam> freeSessions(const Batch &batch, const vector<Date> &dates,
                                  const map<Date,Day> &bookings, const map<string,int> &totals,
@@ -202,11 +243,19 @@ static vector<Exam> freeSessions(const Batch &batch, const vector<Date> &dates,
     return candidates;
 }
 
-Schedule generateSchedule(vector<Batch> batches, const vector<Classroom> &rooms,
+Schedule generateSchedule(vector<Batch> batches, const vector<Classroom> &classrooms,
                           const vector<Invigilator> &staff, const Rules &rules)
 {
     const auto dates = generateDates(rules);
     if (batches.empty()) throw runtime_error("Add a batch first.");
+    // Keep this order for both the capacity check and every candidate session.
+    auto rooms=classrooms;
+    stable_sort(rooms.begin(),rooms.end(),[](const Classroom &a,const Classroom &b){
+        return a.capacity>b.capacity;
+    });
+    const int staffCount=count_if(staff.begin(),staff.end(),[](const Invigilator &person){
+        return person.isAvailable && person.maxDuties>0;
+    });
     stable_sort(batches.begin(), batches.end(), [](const Batch &a, const Batch &b){
         return a.studentCount > b.studentCount;
     });
@@ -215,8 +264,18 @@ Schedule generateSchedule(vector<Batch> batches, const vector<Classroom> &rooms,
         for (const auto &c : b.courses) {
             const int students=getExamStudentCount(b,c);
             if (students<1 || students>b.studentCount) throw runtime_error("Invalid enrollment: "+c.name);
-            if (none_of(rooms.begin(),rooms.end(),[&](const Classroom &r){return r.capacity>=students;}))
-                throw runtime_error("No single room fits " + b.batchID + " " + c.name + ".");
+            int remaining=students, needed=0;
+            for (const auto &room : rooms) {
+                if (remaining<=0) break;
+                remaining-=room.capacity;
+                ++needed;
+            }
+            if (remaining>0)
+                throw runtime_error(b.batchID+" "+c.name+" needs "+to_string(students)+
+                                    " seats. All rooms combined have "+to_string(students-remaining)+".");
+            if (needed>staffCount)
+                throw runtime_error(b.batchID+" "+c.name+" needs "+to_string(needed)+
+                                    " rooms and one invigilator per room. Available invigilators: "+to_string(staffCount)+".");
         }
     }
 
@@ -228,6 +287,13 @@ Schedule generateSchedule(vector<Batch> batches, const vector<Classroom> &rooms,
         map<string,int> totals;
         failed.clear();
         for (const auto &b : batches) {
+            if (rules.method!=SchedulingMethod::CreditBasedSpacing) {
+                if (!placeCourses(b,b.courses,result,dates,bookings,totals,rooms,staff,rules)) {
+                    failed=b.batchID;
+                    break;
+                }
+                continue;
+            }
             Batch core=b;
             core.courses.clear();
             vector<Course> electives;
@@ -246,7 +312,7 @@ Schedule generateSchedule(vector<Batch> batches, const vector<Classroom> &rooms,
                 result.exams.push_back(exam);
             }
             if (!failed.empty()) break;
-            if (!placeElectives(b,electives,result,dates,bookings,totals,rooms,staff,rules)) {
+            if (!placeCourses(b,electives,result,dates,bookings,totals,rooms,staff,rules)) {
                 failed=b.batchID;
                 break;
             }

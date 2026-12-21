@@ -1,37 +1,51 @@
 # NUST Exam Planner
 
-Create a single exam datesheet for up to six NUST batches. Exam Planner checks for clashes, assigns rooms and invigilators, and exports a calendar for each batch. It is an independent C++ and Qt 6 project.
+Plan exams for up to six batches in one datesheet. Exam Planner assigns rooms and invigilators, checks scheduling constraints and exports the full timetable as a calendar file. This is an independent C++ and Qt 6 desktop project.
 
-[**Download for Windows**](#download) · [Screenshots](#screenshots) · [Build from source](#build-from-source)
+[**Download for Windows**](#download) · [**Download the 28-second MP4**](docs/demo.mp4?raw=true) · [Screenshots](#screenshots) · [Build from source](#build-from-source)
 
-[![Exam Planner schedules 20 exams for three batches and filters the calendar to seven BSCS exams](docs/demo.gif)](docs/demo.mp4)
+[![Two BSCS batches, 12 exams and six exam days. A 100-student exam is split across two rooms.](docs/demo.gif)](docs/demo.mp4?raw=true)
 
 ## Download
 
-1. Open the [latest release](https://github.com/ahmm-ed/exam-planner/releases/latest) and download `ExamPlanner-…-Windows-x64.zip` under **Assets**.
-2. Right-click the zip, choose **Extract All…**, and extract it to a folder of your choice.
-3. Open the extracted folder and run `ExamPlanner.exe`. Keep all the files in the folder together; the app needs them to start.
+Open [GitHub Releases](https://github.com/ahmm-ed/exam-planner/releases) and choose a Windows x64 package under **Assets**.
 
-If Windows shows **“Windows protected your PC”**, choose **More info → Run anyway**. The app isn’t code-signed, so Windows warns about it the first time. To skip the warning, right-click the zip before extracting, choose **Properties**, tick **Unblock**, and click **OK**.
+- **Self-extracting EXE** — Run the v2 package, choose a folder and click **Extract**.
+- **Portable ZIP** — Right-click the ZIP and choose **Extract All**.
+
+Open the extracted folder and run **ExamPlanner.exe**. Keep the DLLs and subfolders together. Qt is included. The Windows packages are unsigned.
+
+## Try the sample datesheet
+
+1. In **Add batches**, click **Load existing batches** and open the included [data/batches.json](data/batches.json). The sample has three batches. The demo above creates two from scratch.
+2. Check room capacities and staff availability under **Confirm rooms & staff**.
+3. In **Dates & preferences**, set the exam sessions and excluded days. Open **Advanced settings** to adjust preparation gaps and daily limits.
+4. In **Generate & review**, choose 4–29 January 2027, select **Evenly Spaced** and click **Generate**.
+5. Select a highlighted day to see room assignments. Use **View analytics** to check preparation gaps or **Export calendar (.ics)** to save all exams in one file.
+
+## Scheduling methods
+
+| Method | How it places exams |
+| --- | --- |
+| [Credit-Based Spacing](src/creditWeighted.cpp) (default) | Uses the preparation gap for each credit value. A short exam period may leave too few days to meet every target. |
+| Highest Credit First | Places higher-credit papers first in the earliest available sessions for each batch. |
+| Evenly Spaced | Spreads each batch’s exams across eligible days and uses the nearest feasible session when a target is unavailable. |
+
+The [scheduler](src/scheduler.cpp) picks the smallest available room that fits. If a batch needs multiple rooms, it uses the fewest available rooms it can and assigns an invigilator to each. The calendar keeps the exam as a single event.
+
+New electives in a batch are scheduled in separate sessions. Check for students taking exams across batches before sharing the datesheet. The [course catalogue](data/courses.csv) covers BSCS, BSDS, BSAI, BESE and BEE.
 
 ## Screenshots
 
-| Setup | Scheduling rules |
+| Add batches | Select electives |
 | :---: | :---: |
-| [![Batch sizes, core courses and electives](docs/screenshots/setup.png)](docs/screenshots/setup.png) | [![Session times, preparation gaps and daily limits](docs/screenshots/rules.png)](docs/screenshots/rules.png) |
-| **Datesheet** | **Filtered by batch** |
-| [![January calendar with three exams on the first morning](docs/screenshots/schedule.png)](docs/screenshots/schedule.png) | [![Filtered datesheet with seven BSCS exams ready to export](docs/screenshots/filtered.png)](docs/screenshots/filtered.png) |
+| [![Two BSCS batches](docs/screenshots/setup.png)](docs/screenshots/setup.png) | [![Elective enrolments](docs/screenshots/electives.png)](docs/screenshots/electives.png) |
+| **Scheduling rules** | **Rooms and invigilators** |
+| [![Session times and advanced settings](docs/screenshots/rules.png)](docs/screenshots/rules.png) | [![Room capacities and staff availability](docs/screenshots/resources.png)](docs/screenshots/resources.png) |
+| **Datesheet** | **Analytics** |
+| [![One exam split across two rooms](docs/screenshots/schedule.png)](docs/screenshots/schedule.png) | [![Preparation gaps for 12 exams](docs/screenshots/analytics.png)](docs/screenshots/analytics.png) |
 
-[Course catalogue](docs/screenshots/catalogue.png) · [Elective enrolment](docs/screenshots/electives.png) · [Rooms and invigilators](docs/screenshots/resources.png) · [Schedule analytics](docs/screenshots/analytics.png)
-
-## How scheduling works
-
-- The [credit-weighted scheduler](src/creditWeighted.cpp) tries to leave longer breaks before core papers that need more study time. A short exam period may leave too few days to meet every target.
-- Two electives in a batch can share a session only when you confirm that no students take both.
-- The [scheduler](src/scheduler.cpp) selects the smallest free room that fits the group and favours available invigilators with fewer duties.
-- [Analytics](src/analyzer.cpp) counts full days between consecutive exams in each batch, including separate electives. Filtering the calendar changes the export, but the figures still cover the full datesheet.
-
-The included [course catalogue](data/courses.csv) covers BSCS, BSDS, BSAI, BESE and BEE. Check course offerings, enrolments and room capacities before using a generated datesheet.
+[View the course catalogue](docs/screenshots/catalogue.png)
 
 ## Build from source
 

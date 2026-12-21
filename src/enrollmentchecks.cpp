@@ -42,6 +42,11 @@ string enrollmentError(const map<string, ElectiveGroup> &groups, int batchSize, 
         if (!titles.count(code)) titles[code]=courses.empty() ? code : "unknown elective";
         if (group.students < 1 || group.students > batchSize)
             return "Invalid enrollment count for " + titles.at(code) + ".";
+        for (const auto &other : group.shared) {
+            auto it = groups.find(other);
+            if (code == other || it == groups.end() || !it->second.shared.count(code) || group.disjoint.count(other))
+                return "Invalid overlap information for " + titles.at(code) + ".";
+        }
         for (const auto &other : group.disjoint) {
             auto it = groups.find(other);
             if (code == other || it == groups.end() || !it->second.disjoint.count(code))
